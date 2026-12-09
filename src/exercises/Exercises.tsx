@@ -357,3 +357,65 @@ export function Speak({ ex, lang, locked, setCheck, finish }: ExProps<'speak'>) 
     </div>
   )
 }
+
+/** A short text with questions: all must be answered, then checked together. */
+export function Read({ ex, lang, locked, setCheck }: ExProps<'read'>) {
+  const [sel, setSel] = useState<(number | null)[]>(() => ex.qs.map(() => null))
+  const [showTr, setShowTr] = useState(false)
+  useEffect(() => {
+    setCheck(
+      sel.every((x) => x !== null)
+        ? () => {
+            const ok = ex.qs.every((q, i) => sel[i] === q.ans)
+            const fix = ex.qs.flatMap((q, i) => (sel[i] === q.ans ? [] : [`${i + 1}. ${q.opts[q.ans]}`]))
+            return { ok, solution: fix.join(' · ') }
+          }
+        : null,
+    )
+  }, [sel, ex, setCheck])
+  const paras = (s: string) => s.split('\n').filter(Boolean)
+  return (
+    <div className="ex-read">
+      <h2 className="ex-h">
+        <span className="pill violet">{t(lang, 'reading')}</span> <span className="rd-task">{t(lang, 'readTask')}</span>
+      </h2>
+      <article className="rd-text">
+        <header>
+          <h3>{ex.title}</h3>
+          <SayBtn text={ex.text.replace(/\n/g, ' ')} />
+          <button className={`rd-tr ${showTr ? 'on' : ''}`} onClick={() => setShowTr((v) => !v)} aria-pressed={showTr}>
+            {t(lang, showTr ? 'hideTr' : 'showTr')}
+          </button>
+        </header>
+        {paras(ex.text).map((p, i) => (
+          <p key={i}>{p}</p>
+        ))}
+        {showTr && (
+          <div className="rd-trans">
+            {paras(tr(lang, ex.tr)).map((p, i) => (
+              <p key={i}>{p}</p>
+            ))}
+          </div>
+        )}
+      </article>
+      <ol className="rd-qs">
+        {ex.qs.map((q, qi) => (
+          <li key={qi}>
+            <b>{q.q}</b>
+            <small>{tr(lang, q.qtr)}</small>
+            <div className="rd-opts">
+              {q.opts.map((o, oi) => {
+                const st = locked ? (oi === q.ans ? 'ok' : sel[qi] === oi ? 'bad' : '') : sel[qi] === oi ? 'sel' : ''
+                return (
+                  <button key={oi} className={`chip ${st}`} disabled={locked} aria-pressed={sel[qi] === oi} onClick={() => setSel((a) => a.map((x, j) => (j === qi ? oi : x)))}>
+                    {o}
+                  </button>
+                )
+              })}
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  )
+}

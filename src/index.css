@@ -348,3 +348,27 @@ h1, h2, h3 { margin: 0; line-height: 1.15; text-wrap: balance }
 .w-meter i { width: 6px; border-radius: 3px; background: var(--line) }
 .w-meter i:nth-child(1) { height: 8px } .w-meter i:nth-child(2) { height: 12px } .w-meter i:nth-child(3) { height: 16px } .w-meter i:nth-child(4) { height: 20px }
 .w-meter.l1 i.on { background: #e8833a } .w-meter.l2 i.on { background: #e8b43a } .w-meter.l3 i.on, .w-meter.l4 i.on { background: var(--teal) }
+
+/* Reading */
+.ex-read { padding-bottom: 10px }
+.rd-task { font-size: 16px; font-weight: 600; color: var(--soft); margin-left: 6px }
+.rd-text { border: 2px solid var(--line); border-radius: 20px; padding: 16px 18px; background: var(--card); margin-bottom: 18px }
+.rd-text header { display: flex; align-items: center; gap: 10px; margin-bottom: 6px }
+.rd-text h3 { margin: 0; flex: 1; font-size: 20px }
+.rd-text p { margin: 8px 0; font-size: 18px; line-height: 1.55 }
+.rd-tr { font: inherit; font-size: 14px; font-weight: 700; color: var(--violet); background: transparent; border: 2px solid color-mix(in srgb, var(--violet) 40%, var(--line)); border-radius: 12px; padding: 6px 12px; cursor: pointer }
+.rd-tr.on { background: var(--violet); color: #fff; border-color: var(--violet) }
+.rd-trans { border-top: 2px dashed var(--line); margin-top: 10px; padding-top: 4px; color: var(--soft) }
+.rd-trans p { font-size: 16px }
+.rd-qs { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 16px }
+.rd-qs li > b { display: block; font-size: 17px }
+.rd-qs li > small { display: block; color: var(--soft); font-size: 14px; margin-bottom: 8px }
+.rd-opts { display: flex; flex-wrap: wrap; gap: 8px }
+.chip { font: inherit; font-size: 16px; padding: 9px 14px; border-radius: 14px; border: 2px solid var(--line); border-bottom-width: 4px; background: var(--bg); color: var(--ink); cursor: pointer; text-align: left }
+.chip:hover:not(:disabled) { background: var(--card) }
+.chip.sel { border-color: var(--teal); background: var(--teal-l); color: var(--teal-d) }
+.chip.ok { border-color: var(--teal); background: var(--teal-l); color: var(--teal-d) }
+.chip.bad { border-color: var(--rose); background: var(--rose-l); color: var(--rose) }
+.chip:disabled { cursor: default }
+.node.read > button { background: linear-gradient(180deg, #9b80ff, var(--violet)); color: #fff; box-shadow: 0 7px 0 color-mix(in srgb, var(--violet) 65%, #000) }
+.node.read.done > button { opacity: .85 }

@@ -56,6 +56,8 @@ Built on the CEFR levels. The content is our own; no textbook is copied. At the 
 19. Opinions: *I think*, *agree*, *might/must/can't*, *too/enough*.
 20. Technology and work: *-ing* or *to*, phone and internet language, job interviews, reported speech.
 
+Every unit also ends with an optional **reading lesson**: a short text or dialogue built from that unit's words and grammar, with listening, a translation on demand and comprehension questions. Reading lessons never block the path.
+
 **B2 (next).**
 
 ## Roadmap

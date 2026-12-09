@@ -22,8 +22,11 @@ export type Ex =
   | { k: 'match'; pairs: [string, L][] }
   /** Fill the gap (grammar). */
   | { k: 'fill'; before: string; after: string; opts: string[]; ans: number; tr: L }
+  /** Read a short text (or dialogue), then answer questions about it. */
+  | { k: 'read'; title: string; text: string; tr: L; qs: { q: string; qtr: L; opts: string[]; ans: number }[] }
 
-export type Lesson = { id: string; title: L; ex: Ex[] }
+/** `read`: an optional reading lesson at the end of a unit; it does not block the path. */
+export type Lesson = { id: string; title: L; ex: Ex[]; read?: true }
 export type Unit = { id: string; title: L; desc: L; level: string; color: string; lessons: Lesson[] }
 export type Course = { id: string; name: L; units: Unit[] }
 

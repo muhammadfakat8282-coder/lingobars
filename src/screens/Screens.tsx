@@ -49,7 +49,8 @@ export function Path({ onStart, onReview }: { onStart: (l: Lesson) => void; onRe
   const s = useStore()
   const lang = s.ui!
   const [open, setOpen] = useState<string | null>(null)
-  const firstOpen = ALL_LESSONS.findIndex((l) => !s.done[l.id])
+  // The path's current lesson: reading lessons are extras and never hold it back.
+  const firstOpen = ALL_LESSONS.findIndex((l) => !l.read && !s.done[l.id])
   let n = 0
   const due = dueWords(s).length
   return (
@@ -80,20 +81,20 @@ export function Path({ onStart, onReview }: { onStart: (l: Lesson) => void; onRe
               const idx = n++
               const done = !!s.done[l.id]
               const cur = idx === firstOpen
-              const locked = !done && !cur
+              // A reading lesson opens once the lesson before it is done.
+              const readOpen = !!l.read && !done && li > 0 && !!s.done[u.lessons[li - 1].id]
+              const locked = !done && !cur && !readOpen
               const x = [0, 52, 78, 52, 0, -52, -78, -52][li % 8]
               return (
-                <div key={l.id} className={`node ${done ? 'done' : cur ? 'cur' : 'locked'}`} style={{ '--x': `${x}px` } as React.CSSProperties}>
+                <div key={l.id} className={`node ${done ? 'done' : cur || readOpen ? 'cur' : 'locked'} ${l.read && !locked ? 'read' : ''}`} style={{ '--x': `${x}px` } as React.CSSProperties}>
                   {cur && open !== l.id && <span className="start-bub">{t(lang, 'start')}</span>}
                   <button onClick={() => setOpen(open === l.id ? null : l.id)} aria-label={tr(lang, l.title)} aria-expanded={open === l.id}>
-                    {done ? <Check size={34} /> : locked ? <Lock size={30} /> : <Star size={36} />}
+                    {done ? <Check size={34} /> : locked ? <Lock size={30} /> : l.read ? <Book size={34} /> : <Star size={36} />}
                   </button>
                   {open === l.id && (
                     <div className="pop">
                       <b>{tr(lang, l.title)}</b>
-                      <small>
-                        {t(lang, 'lesson')} {li + 1} / {u.lessons.length}
-                      </small>
+                      <small>{l.read ? `${t(lang, 'reading')} · ${t(lang, 'extra')}` : `${t(lang, 'lesson')} ${li + 1} / ${u.lessons.filter((x) => !x.read).length}`}</small>
                       {locked ? (
                         <p>{t(lang, 'locked')}</p>
                       ) : (
@@ -160,7 +161,7 @@ export function Profile() {
   const s = useStore()
   const lang = s.ui!
   const lessons = Object.keys(s.done).length
-  const level = (EN.units.find((u) => u.lessons.some((x) => !s.done[x.id])) ?? EN.units[EN.units.length - 1]).level
+  const level = (EN.units.find((u) => u.lessons.some((x) => !x.read && !s.done[x.id])) ?? EN.units[EN.units.length - 1]).level
   return (
     <div className="profile">
       <div className="prof-head">
