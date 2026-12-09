@@ -27,7 +27,7 @@ const shuffle = <T,>(a: T[]) => {
 }
 
 const isPhrase = (w: Word) => w.en.includes(' ')
-const plain = (s: string) => s.replace(/[.,!?]/g, '').trim()
+const plain = (s: string) => s.replace(/[.,!?…]/g, '').trim()
 const sameTr = (a: L, b: L) => a.tg === b.tg || a.ru === b.ru
 
 /** Words the learner has met: wrong options come from these first, so they are real choices. */

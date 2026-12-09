@@ -48,7 +48,15 @@ Built on the CEFR levels. The content is our own; no textbook is copied. At the 
 13. Travel: the airport, the hotel (*I'd like*), *have to* and *don't have to*.
 14. Work: jobs, *always/usually/never*, *Have you ever…?*
 
-**B1 (next).**
+**B1 (done):**
+15. Experience: the present perfect with *for/since*, *just/already/yet*, and the perfect vs the past simple.
+16. Stories: the past continuous, *used to*, and story words (*first, then, suddenly*).
+17. *If…*: the first and second conditionals, plus *when*, *unless* and *as soon as*.
+18. The world around us: the passive (*is made*, *was built*) and *who/which/that*.
+19. Opinions: *I think*, *agree*, *might/must/can't*, *too/enough*.
+20. Technology and work: *-ing* or *to*, phone and internet language, job interviews, reported speech.
+
+**B2 (next).**
 
 ## Roadmap
 
