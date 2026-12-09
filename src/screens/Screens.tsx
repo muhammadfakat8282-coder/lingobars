@@ -6,6 +6,7 @@ import { reset, set, useStore } from '../store'
 import { Mascot } from '../components/Mascot'
 import { Book, Check, Clock, Fire, Gem, Lock, Star, Target } from '../components/Icons'
 import type { Outcome } from './Lesson'
+import { AccountCard } from './Cloud'
 
 export function TopStats() {
   const s = useStore()
@@ -143,25 +144,6 @@ export function Results({ o, lang, onNext }: { o: Outcome; lang: UiLang; onNext:
   )
 }
 
-export function Talk() {
-  const lang = useStore().ui!
-  return (
-    <div className="talk">
-      <Mascot size={150} mood="talk" />
-      <span className="pill">{t(lang, 'soon')}</span>
-      <h2>{t(lang, 'talkT')}</h2>
-      <p>{t(lang, 'talkTx')}</p>
-      <div className="chat-demo" aria-hidden="true">
-        <div className="msg bot">Hi! I'm Bars. Where are you from?</div>
-        <div className="msg me">I from Tajikistan.</div>
-        <div className="msg bot">
-          Great! 🙂 <s>I from</s> → <b>I am from</b> Tajikistan.
-        </div>
-      </div>
-    </div>
-  )
-}
-
 export function Profile() {
   const s = useStore()
   const lang = s.ui!
@@ -201,6 +183,7 @@ export function Profile() {
           <small>{t(lang, 'wordsLearned')}</small>
         </div>
       </div>
+      <AccountCard />
       <h3>{t(lang, 'uiLang')}</h3>
       <div className="seg">
         {(['tg', 'ru'] as const).map((l) => (

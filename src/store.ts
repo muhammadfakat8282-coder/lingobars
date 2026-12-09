@@ -45,6 +45,9 @@ export const set = (patch: Partial<State> | ((s: State) => Partial<State>)) => {
   subs.forEach((f) => f())
 }
 
+export const getState = () => state
+export const subscribe = (f: () => void) => (subs.add(f), () => void subs.delete(f))
+
 export const useStore = () =>
   useSyncExternalStore(
     (f) => (subs.add(f), () => subs.delete(f)),

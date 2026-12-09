@@ -272,3 +272,46 @@ h1, h2, h3 { margin: 0; line-height: 1.15; text-wrap: balance }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important }
 }
+
+/* ---------- account ---------- */
+.acc { margin-top: 26px; border: 2px solid var(--line); border-radius: 20px; padding: 4px 18px 18px }
+.acc h3 { margin: 16px 0 6px }
+.hint.left { text-align: left; margin: 0 0 12px }
+.auth { display: flex; flex-direction: column; gap: 12px }
+.auth label { display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 15px }
+.auth input, .chat-in input { font: 16px Rubik, system-ui, sans-serif; min-height: 50px; padding: 0 14px; border-radius: 14px; border: 2px solid var(--line); background: var(--card); color: var(--ink) }
+.auth input:focus-visible, .chat-in input:focus-visible { outline: none; border-color: var(--teal) }
+.auth .link { margin: 4px auto 0 }
+.auth-msg { margin: 0; padding: 10px 14px; border-radius: 12px; font-size: 15px }
+.auth-msg.ok { background: var(--teal-l); color: var(--teal-d) }
+.auth-msg.bad { background: var(--rose-l); color: var(--rose) }
+.acc-on p { margin: 0 0 8px }
+.acc-on .btn { padding-left: 0 }
+
+/* ---------- chat ---------- */
+.scenes { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100% }
+.opt.scene { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 16px 10px; text-align: center; font-weight: 600 }
+.sc-ic { font-size: 34px; line-height: 1 }
+.talk .bubble-row { align-self: stretch }
+.chat { display: flex; flex-direction: column; height: calc(100dvh - 150px); min-height: 380px }
+@media (max-width: 760px) { .chat { height: calc(100dvh - 210px) } }
+.chat-head { display: flex; justify-content: space-between; align-items: center; font-weight: 700; padding-bottom: 8px; border-bottom: 1px solid var(--line) }
+.chat-log { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding: 14px 0 }
+.line { display: flex; align-items: flex-end; gap: 6px }
+.line.user { justify-content: flex-end }
+.line .mascot { flex: none }
+.chat .msg { max-width: 80%; font-size: 17px; line-height: 1.45; position: relative }
+.chat .msg.bot { padding-right: 46px }
+.chat .msg .say.sm { position: absolute; right: 6px; top: 6px; width: 30px; height: 30px }
+.chat .msg.err { background: var(--rose-l); color: var(--rose); border-color: transparent; padding-right: 14px }
+.fixbox { margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, var(--apricot) 14%, var(--bg)); border: 1.5px solid color-mix(in srgb, var(--apricot) 45%, transparent); font-size: 15px; color: var(--ink) }
+.fixbox b { display: block; color: var(--apricot); font-size: 13px; margin-bottom: 2px }
+.dots { display: inline-flex; gap: 4px; padding: 6px 0 }
+.dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--soft); animation: dot 1s infinite }
+.dots i:nth-child(2) { animation-delay: .15s } .dots i:nth-child(3) { animation-delay: .3s }
+@keyframes dot { 50% { opacity: .25; transform: translateY(-3px) } }
+.chat-in { display: flex; gap: 8px; align-items: center; padding-top: 10px; border-top: 1px solid var(--line) }
+.chat-in input { flex: 1 }
+.mic-sm { color: var(--teal); background: var(--teal-l) }
+.mic-sm.rec { background: var(--rose); color: #fff }
+.chat-note { margin: 6px 0 0; font-size: 13px; color: var(--soft); text-align: center }

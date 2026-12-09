@@ -3,7 +3,9 @@ import type { Lesson as LessonT } from './types'
 import { t } from './i18n'
 import { finishLesson, useStore } from './store'
 import { Lesson, type Outcome } from './screens/Lesson'
-import { Onboarding, Path, Profile, Results, Talk, TopStats } from './screens/Screens'
+import { Onboarding, Path, Profile, Results, TopStats } from './screens/Screens'
+import { Talk } from './screens/Cloud'
+import './cloud'
 import { Book, Chat, User } from './components/Icons'
 
 type Tab = 'learn' | 'talk' | 'me'
@@ -64,7 +66,7 @@ export default function App() {
         </header>
         <main className="content">
           {tab === 'learn' && <Path onStart={(l) => (setRun((r) => r + 1), setLesson(l))} />}
-          {tab === 'talk' && <Talk />}
+          {tab === 'talk' && <Talk onAccount={() => setTab('me')} />}
           {tab === 'me' && <Profile />}
         </main>
       </div>
