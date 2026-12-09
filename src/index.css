@@ -389,3 +389,4 @@ h1, h2, h3 { margin: 0; line-height: 1.15; text-wrap: balance }
 .tp-bar { width: 100%; height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; margin-top: 4px }
 .tp-bar i { display: block; height: 100%; background: var(--u); border-radius: 4px }
 .tp.full .tp-bar i { background: var(--teal) }
+.tp-level h3 { margin: 18px 0 8px; font-size: 14px; font-weight: 800; letter-spacing: .06em; color: var(--soft) }

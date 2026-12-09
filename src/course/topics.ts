@@ -1,4 +1,5 @@
 import type { Ex, L, Lesson } from '../types'
+import { TOPICS_2 } from './topics_b'
 
 /** A word of a vocabulary topic, with an example sentence that shows it in use. */
 export type TWord = { en: string; pic: string; tr: L; ex: string; exTr: L }
@@ -10,7 +11,7 @@ const w = (en: string, pic: string, tg: string, ru: string, ex: string, exTg: st
 /** Words per lesson: two groups of four, each practised before the next group comes. */
 export const PER_LESSON = 8
 
-export const TOPICS: Topic[] = [
+const TOPICS_1: Topic[] = [
   {
     id: 'food',
     level: 'A1',
@@ -342,6 +343,9 @@ export const TOPICS: Topic[] = [
     ],
   },
 ]
+
+/** Every topic, batch by batch, easiest first. */
+export const TOPICS: Topic[] = [...TOPICS_1, ...TOPICS_2]
 
 // ---- Lessons built from the word lists ----
 

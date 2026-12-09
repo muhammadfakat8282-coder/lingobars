@@ -68,6 +68,7 @@ Every unit also ends with an optional **reading lesson**: a short text or dialog
 
 **Vocabulary by topic** (Words tab): every word has a picture, audio and an example sentence with its translation. Lessons are built from the word list: 8 words a lesson, in two groups of four, then the words inside sentences (listen, build, speak). The words join the review.
 - Batch 1 (240 words): food, animals, time and months, clothes, nature and weather, everyday verbs, town and directions, school, jobs, feelings and character.
+- Batch 2 (240 words): home, body and health, travel, family and relationships, kitchen and cooking, sport and hobbies (A2); money and shopping, technology, the environment, media and communication (B1).
 
 **C1 (next).**
 

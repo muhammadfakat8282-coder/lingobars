@@ -55,27 +55,31 @@ export function Words({ onPractice, onStart }: { onPractice: () => void; onStart
 
       <h2 className="w-h">{t(lang, 'topics')}</h2>
       <p className="w-sub">{t(lang, 'topicsTx')}</p>
-      <div className="tp-grid">
-        {TOPICS.map((tp) => {
-          const ls = TOPIC_LESSONS[tp.id]
-          const done = ls.filter((x) => s.done[x.id]).length
-          // The next new lesson; once all are done, any lesson again for practice.
-          const next = ls.find((x) => !s.done[x.id]) ?? ls[Math.floor(Math.random() * ls.length)]
-          return (
-            <button key={tp.id} className={`tp ${done === ls.length ? 'full' : ''}`} style={{ '--u': tp.color } as React.CSSProperties} onClick={() => onStart(next)}>
-              <span className="tp-pic">{tp.pic}</span>
-              <span className="tp-lv">{tp.level}</span>
-              <b>{tr(lang, tp.title)}</b>
-              <small>
-                {tp.words.length} {nWords(lang, tp.words.length)}
-              </small>
-              <span className="tp-bar" aria-label={`${done}/${ls.length}`}>
-                <i style={{ width: `${(done / ls.length) * 100}%` }} />
-              </span>
-            </button>
-          )
-        })}
-      </div>
+      {[...new Set(TOPICS.map((tp) => tp.level))].map((lv) => (
+        <section key={lv} className="tp-level">
+          <h3>{lv}</h3>
+          <div className="tp-grid">
+            {TOPICS.filter((tp) => tp.level === lv).map((tp) => {
+              const ls = TOPIC_LESSONS[tp.id]
+              const done = ls.filter((x) => s.done[x.id]).length
+              // The next new lesson; once all are done, any lesson again for practice.
+              const next = () => ls.find((x) => !s.done[x.id]) ?? ls[Math.floor(Math.random() * ls.length)]
+              return (
+                <button key={tp.id} className={`tp ${done === ls.length ? 'full' : ''}`} style={{ '--u': tp.color } as React.CSSProperties} onClick={() => onStart(next())}>
+                  <span className="tp-pic">{tp.pic}</span>
+                  <b>{tr(lang, tp.title)}</b>
+                  <small>
+                    {tp.words.length} {nWords(lang, tp.words.length)} · {done}/{ls.length}
+                  </small>
+                  <span className="tp-bar" aria-hidden="true">
+                    <i style={{ width: `${(done / ls.length) * 100}%` }} />
+                  </span>
+                </button>
+              )
+            })}
+          </div>
+        </section>
+      ))}
 
       {all.length > 0 && (
         <>
