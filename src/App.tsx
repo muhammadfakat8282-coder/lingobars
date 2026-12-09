@@ -1,14 +1,16 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { Lesson as LessonT } from './types'
 import { t } from './i18n'
-import { finishLesson, useStore } from './store'
+import { finishLesson, finishReview, getState, useStore } from './store'
+import { makeReview, pickWords } from './review'
+import { Words } from './screens/Words'
 import { Lesson, type Outcome } from './screens/Lesson'
 import { Onboarding, Path, Profile, Results, TopStats } from './screens/Screens'
 import { Talk } from './screens/Cloud'
 import './cloud'
-import { Book, Chat, User } from './components/Icons'
+import { Book, Cards, Chat, User } from './components/Icons'
 
-type Tab = 'learn' | 'talk' | 'me'
+type Tab = 'learn' | 'words' | 'talk' | 'me'
 
 export default function App() {
   const s = useStore()
@@ -16,6 +18,21 @@ export default function App() {
   const [lesson, setLesson] = useState<LessonT | null>(null)
   const [run, setRun] = useState(0)
   const [outcome, setOutcome] = useState<Outcome | null>(null)
+  // During a review: which word each exercise tests, and how each word went (first answer counts).
+  const review = useRef<{ keys: (string | null)[]; results: Record<string, boolean> } | null>(null)
+
+  const startReview = () => {
+    const st = getState()
+    const { lesson, keys } = makeReview(pickWords(st), st.words)
+    review.current = { keys, results: {} }
+    setRun((r) => r + 1)
+    setLesson(lesson)
+  }
+  const startLesson = (l: LessonT) => {
+    review.current = null
+    setRun((r) => r + 1)
+    setLesson(l)
+  }
 
   useEffect(() => {
     document.documentElement.lang = s.ui === 'ru' ? 'ru' : 'tg'
@@ -34,16 +51,22 @@ export default function App() {
         lesson={lesson}
         lang={lang}
         onExit={() => setLesson(null)}
-        onRetry={() => setRun((r) => r + 1)}
+        onRetry={() => (review.current ? startReview() : setRun((r) => r + 1))}
+        onAnswer={(src, ok) => {
+          const k = review.current?.keys[src]
+          if (k && review.current!.results[k] !== false) review.current!.results[k] = ok
+        }}
         onDone={(o) => {
-          finishLesson(lesson.id, o.xp, o.words)
+          if (review.current) finishReview(o.xp, review.current.results)
+          else finishLesson(lesson.id, o.xp, o.words)
           setOutcome(o)
         }}
       />
     )
 
-  const TABS: [Tab, typeof Book, 'tabLearn' | 'tabTalk' | 'tabMe'][] = [
+  const TABS: [Tab, typeof Book, 'tabLearn' | 'tabWords' | 'tabTalk' | 'tabMe'][] = [
     ['learn', Book, 'tabLearn'],
+    ['words', Cards, 'tabWords'],
     ['talk', Chat, 'tabTalk'],
     ['me', User, 'tabMe'],
   ]
@@ -65,7 +88,8 @@ export default function App() {
           <TopStats />
         </header>
         <main className="content">
-          {tab === 'learn' && <Path onStart={(l) => (setRun((r) => r + 1), setLesson(l))} />}
+          {tab === 'learn' && <Path onStart={startLesson} onReview={startReview} />}
+          {tab === 'words' && <Words onPractice={startReview} />}
           {tab === 'talk' && <Talk onAccount={() => setTab('me')} />}
           {tab === 'me' && <Profile />}
         </main>

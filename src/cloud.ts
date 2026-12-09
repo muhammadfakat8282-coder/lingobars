@@ -18,11 +18,22 @@ export const useSession = () =>
 type Row = {
   ui: State['ui']; goal: number; xp: number; done: Record<string, number>; words: string[]
   streak: number; best: number; last_day: string; today_xp: number; today_day: string
+  srs?: State['srs']
 }
 const toRow = (s: State): Row => ({
   ui: s.ui, goal: s.goal, xp: s.xp, done: s.done, words: s.words, streak: s.streak, best: s.best,
   last_day: s.lastDay, today_xp: s.todayXp, today_day: s.todayDay,
+  // Sent only once the database has the srs column (migration 0002), so older databases keep syncing.
+  ...(hasSrs ? { srs: s.srs } : {}),
 })
+let hasSrs = false
+
+/** Per word, keep the card reviewed most recently (the later due date). */
+const mergeSrs = (a: State['srs'], b: State['srs']) => {
+  const out = { ...b }
+  for (const k in a) if (!out[k] || a[k].due > out[k].due) out[k] = a[k]
+  return out
+}
 
 /** Merge what the server has with what this device has: nothing learnt is lost. */
 const merge = (s: State, r: Row): Partial<State> => {
@@ -36,6 +47,7 @@ const merge = (s: State, r: Row): Partial<State> => {
     done,
     words: [...new Set([...r.words, ...s.words])],
     best: Math.max(s.best, r.best),
+    srs: mergeSrs(s.srs, r.srs || {}),
     ...(newer === 'r'
       ? { streak: r.streak, lastDay: r.last_day, todayXp: r.today_xp, todayDay: r.today_day }
       : {}),
@@ -47,7 +59,10 @@ const pull = async () => {
   if (!sb || !session) return
   pulling = true
   const { data } = await sb.from('profiles').select('*').eq('id', session.user.id).maybeSingle()
-  if (data) set((s) => merge(s, data as Row))
+  if (data) {
+    hasSrs = 'srs' in data
+    set((s) => merge(s, data as Row))
+  }
   pulling = false
   push()
 }

@@ -12,10 +12,14 @@ export type State = {
   lastDay: string // day of the last completed lesson
   todayXp: number
   todayDay: string
+  /** Spaced repetition: word -> memory box (0 weak … 6 known) and the day it is due. */
+  srs: Record<string, Card>
 }
 
+export type Card = { b: number; due: number }
+
 const KEY = 'lingobars:v1'
-const fresh: State = { ui: null, goal: 10, xp: 0, done: {}, words: [], streak: 0, best: 0, lastDay: '', todayXp: 0, todayDay: '' }
+const fresh: State = { ui: null, goal: 10, xp: 0, done: {}, words: [], streak: 0, best: 0, lastDay: '', todayXp: 0, todayDay: '', srs: {} }
 
 export const dayKey = (d = new Date()) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`
 const yesterday = () => dayKey(new Date(Date.now() - 864e5))
@@ -54,20 +58,51 @@ export const useStore = () =>
     () => state,
   )
 
+/** Days since 1970 in local time: the unit of review due dates. */
+export const dayNum = (d = new Date()) => Math.floor((d.getTime() - d.getTimezoneOffset() * 6e4) / 864e5)
+/** Days until the next review, by box. */
+const GAP = [1, 1, 2, 4, 7, 15, 30]
+export const MAX_BOX = GAP.length - 1
+
+/** XP, streak and today's goal: shared by lessons and reviews. */
+const credit = (s: State, xp: number): Partial<State> => {
+  const today = dayKey()
+  const streak = s.lastDay === today ? s.streak : s.lastDay === yesterday() ? s.streak + 1 : 1
+  return {
+    xp: s.xp + xp,
+    streak,
+    best: Math.max(s.best, streak),
+    lastDay: today,
+    todayXp: (s.todayDay === today ? s.todayXp : 0) + xp,
+    todayDay: today,
+  }
+}
+
 export const finishLesson = (id: string, xp: number, words: string[]) =>
   set((s) => {
-    const today = dayKey()
-    const streak = s.lastDay === today ? s.streak : s.lastDay === yesterday() ? s.streak + 1 : 1
+    const srs = { ...s.srs }
+    for (const w of words) srs[w] ??= { b: 1, due: dayNum() + 1 }
     return {
-      xp: s.xp + xp,
+      ...credit(s, xp),
       done: { ...s.done, [id]: (s.done[id] || 0) + 1 },
       words: [...new Set([...s.words, ...words])],
-      streak,
-      best: Math.max(s.best, streak),
-      lastDay: today,
-      todayXp: (s.todayDay === today ? s.todayXp : 0) + xp,
-      todayDay: today,
+      srs,
     }
   })
+
+/** A word known right moves up a box and comes back later; a miss starts it over tomorrow. */
+export const finishReview = (xp: number, results: Record<string, boolean>) =>
+  set((s) => {
+    const srs = { ...s.srs }
+    const today = dayNum()
+    for (const [w, ok] of Object.entries(results)) {
+      const b = ok ? Math.min(MAX_BOX, (srs[w]?.b ?? 1) + 1) : 0
+      srs[w] = { b, due: today + GAP[b] }
+    }
+    return { ...credit(s, xp), srs }
+  })
+
+/** Words learnt before reviews existed have no card yet: treat them as due. */
+export const cardOf = (s: State, w: string): Card => s.srs[w] ?? { b: 1, due: 0 }
 
 export const reset = () => set({ ...fresh, ui: state.ui, goal: state.goal })

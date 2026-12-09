@@ -50,6 +50,12 @@ export const Star = svg(<path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.
 export const Book = svg(
   <path d="M12 6.5C10 5 7 4.5 3.5 5v13.5c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5zM12 6.5V20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round" />,
 )
+export const Cards = svg(
+  <g fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round">
+    <rect x="3.5" y="7.5" width="12.5" height="13" rx="2.5" />
+    <path d="M8 7.5V5.8a2.3 2.3 0 0 1 2.3-2.3h7.9a2.3 2.3 0 0 1 2.3 2.3v8.9a2.3 2.3 0 0 1-2.3 2.3H16" />
+  </g>,
+)
 export const Chat = svg(
   <path d="M4 5.5h16v10H10l-4.5 4v-4H4z" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round" />,
 )

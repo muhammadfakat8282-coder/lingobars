@@ -317,3 +317,34 @@ h1, h2, h3 { margin: 0; line-height: 1.15; text-wrap: balance }
 .chat-note { margin: 6px 0 0; font-size: 13px; color: var(--soft); text-align: center }
 .onb-auth { width: 100%; text-align: left }
 .onb .hint.left { align-self: stretch }
+
+/* Review and words */
+.rv-banner { display: flex; align-items: center; gap: 12px; width: 100%; margin-bottom: 22px; padding: 14px 18px; border: 2px solid color-mix(in srgb, var(--violet) 35%, var(--line)); border-radius: 18px; background: color-mix(in srgb, var(--violet) 9%, var(--bg)); color: var(--violet); font: inherit; font-size: 16px; text-align: start; cursor: pointer }
+.rv-banner span { flex: 1; color: var(--ink) }
+.rv-banner em { font-style: normal; font-weight: 800; text-transform: uppercase; font-size: 14px; background: var(--violet); color: #fff; padding: 7px 14px; border-radius: 12px }
+.words { padding-bottom: 30px }
+.rv-card { display: flex; gap: 16px; align-items: flex-start; padding: 20px; border-radius: 22px; background: linear-gradient(135deg, color-mix(in srgb, var(--violet) 12%, var(--bg)), var(--teal-l)); border: 2px solid var(--line); margin-bottom: 20px }
+.rv-tx { flex: 1; display: flex; flex-direction: column; gap: 8px; align-items: flex-start }
+.rv-tx h2 { margin: 0; font-size: 24px }
+.rv-tx p { margin: 0; color: var(--soft) }
+.rv-nums { display: flex; gap: 14px; flex-wrap: wrap; font-size: 15px }
+.rv-nums b { font-size: 20px }
+.rv-nums .due b { color: var(--violet) }
+.rv-tx .btn { width: auto; padding-inline: 28px; margin-top: 4px }
+.rv-tx .muted { color: var(--soft) }
+.w-tools { display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px }
+.w-search { font: inherit; font-size: 16px; padding: 12px 16px; border-radius: 14px; border: 2px solid var(--line); background: var(--card); color: var(--ink) }
+.w-search:focus { outline: none; border-color: var(--teal) }
+.seg { display: flex; gap: 6px; background: var(--card); padding: 4px; border-radius: 14px; border: 2px solid var(--line) }
+.seg button { flex: 1; font: inherit; font-weight: 700; font-size: 14px; padding: 8px; border: 0; border-radius: 10px; background: transparent; color: var(--soft); cursor: pointer }
+.seg button[aria-selected=true] { background: var(--bg); color: var(--teal-d); box-shadow: 0 1px 4px #0002 }
+.w-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px }
+.w-list li { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 2px solid var(--line); border-radius: 16px }
+.w-pic { font-size: 26px; width: 36px; text-align: center }
+.w-main { flex: 1; min-width: 0; display: flex; flex-direction: column }
+.w-main b { font-size: 17px }
+.w-main small { color: var(--soft); font-size: 14px }
+.w-meter { display: flex; gap: 3px; align-items: flex-end }
+.w-meter i { width: 6px; border-radius: 3px; background: var(--line) }
+.w-meter i:nth-child(1) { height: 8px } .w-meter i:nth-child(2) { height: 12px } .w-meter i:nth-child(3) { height: 16px } .w-meter i:nth-child(4) { height: 20px }
+.w-meter.l1 i.on { background: #e8833a } .w-meter.l2 i.on { background: #e8b43a } .w-meter.l3 i.on, .w-meter.l4 i.on { background: var(--teal) }

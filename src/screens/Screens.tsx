@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
 import type { Lesson, UiLang } from '../types'
-import { t, tr } from '../i18n'
+import { nWords, t, tr } from '../i18n'
 import { EN, ALL_LESSONS } from '../course/en'
 import { reset, set, useStore } from '../store'
 import { Mascot } from '../components/Mascot'
-import { Book, Check, Clock, Fire, Gem, Lock, Star, Target } from '../components/Icons'
+import { Book, Cards, Check, Clock, Fire, Gem, Lock, Star, Target } from '../components/Icons'
+import { dueWords } from '../review'
 import type { Outcome } from './Lesson'
 import { AccountCard, AuthBox } from './Cloud'
 import { cloudOn, useSession } from '../cloud'
@@ -44,14 +45,24 @@ export function TopStats() {
   )
 }
 
-export function Path({ onStart }: { onStart: (l: Lesson) => void }) {
+export function Path({ onStart, onReview }: { onStart: (l: Lesson) => void; onReview: () => void }) {
   const s = useStore()
   const lang = s.ui!
   const [open, setOpen] = useState<string | null>(null)
   const firstOpen = ALL_LESSONS.findIndex((l) => !s.done[l.id])
   let n = 0
+  const due = dueWords(s).length
   return (
     <div className="path">
+      {due >= 4 && (
+        <button className="rv-banner" onClick={onReview}>
+          <Cards size={30} />
+          <span>
+            <b>{due}</b> {nWords(lang, due)} {t(lang, 'reviewBanner')}
+          </span>
+          <em>{t(lang, 'go')}</em>
+        </button>
+      )}
       {EN.units.map((u, ui) => (
         <section key={u.id} className="unit" style={{ '--u': u.color } as React.CSSProperties}>
           <div className="unit-head">

@@ -1,0 +1,92 @@
+import { useMemo, useState } from 'react'
+import { nWords, t, tr } from '../i18n'
+import { cardOf, MAX_BOX, useStore } from '../store'
+import { dueWords, learnt } from '../review'
+import { say } from '../speech'
+import { Mascot } from '../components/Mascot'
+import { Speaker } from '../components/Icons'
+
+type Filter = 'all' | 'weak' | 'known'
+
+/** How well a word is remembered, as 0–4 filled bars. */
+const level = (b: number) => Math.round((Math.min(b, MAX_BOX) / MAX_BOX) * 4)
+
+export function Words({ onPractice }: { onPractice: () => void }) {
+  const s = useStore()
+  const lang = s.ui!
+  const [q, setQ] = useState('')
+  const [f, setF] = useState<Filter>('all')
+  const all = useMemo(() => learnt(s), [s])
+  const due = useMemo(() => dueWords(s).length, [s])
+
+  const list = all.filter((w) => {
+    const b = cardOf(s, w.key).b
+    if (f === 'weak' && b > 1) return false
+    if (f === 'known' && b < 4) return false
+    const needle = q.trim().toLowerCase()
+    return !needle || w.en.toLowerCase().includes(needle) || tr(lang, w.tr).toLowerCase().includes(needle)
+  })
+
+  return (
+    <div className="words">
+      <div className="rv-card">
+        <Mascot size={88} mood={due ? 'talk' : 'happy'} />
+        <div className="rv-tx">
+          <h2>{t(lang, 'review')}</h2>
+          <p>{all.length ? (due ? t(lang, 'reviewTx') : t(lang, 'allFresh')) : t(lang, 'wordsEmpty')}</p>
+          <div className="rv-nums">
+            <span>
+              <b>{all.length}</b> {nWords(lang, all.length)}
+            </span>
+            {due > 0 && (
+              <span className="due">
+                <b>{due}</b> {nWords(lang, due)} {t(lang, 'dueNow')}
+              </span>
+            )}
+          </div>
+          <button className="btn primary" disabled={all.length < 4} onClick={onPractice}>
+            {t(lang, 'practice')}
+          </button>
+          {all.length > 0 && all.length < 4 && <small className="muted">{t(lang, 'needMore')}</small>}
+        </div>
+      </div>
+
+      {all.length > 0 && (
+        <>
+          <div className="w-tools">
+            <input className="w-search" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t(lang, 'search')} aria-label={t(lang, 'search')} />
+            <div className="seg" role="tablist">
+              {(['all', 'weak', 'known'] as Filter[]).map((k) => (
+                <button key={k} role="tab" aria-selected={f === k} onClick={() => setF(k)}>
+                  {t(lang, k === 'all' ? 'fAll' : k === 'weak' ? 'fWeak' : 'fKnown')}
+                </button>
+              ))}
+            </div>
+          </div>
+          <ul className="w-list">
+            {list.map((w) => {
+              const lv = level(cardOf(s, w.key).b)
+              return (
+                <li key={w.key}>
+                  <span className="w-pic">{w.pic || '•'}</span>
+                  <span className="w-main">
+                    <b>{w.en}</b>
+                    <small>{tr(lang, w.tr)}</small>
+                  </span>
+                  <span className={`w-meter l${lv}`} aria-label={`${lv}/4`}>
+                    {[1, 2, 3, 4].map((i) => (
+                      <i key={i} className={i <= lv ? 'on' : ''} />
+                    ))}
+                  </span>
+                  <button className="say" onClick={() => say(w.en)} aria-label="Play">
+                    <Speaker size={22} />
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+        </>
+      )}
+    </div>
+  )
+}

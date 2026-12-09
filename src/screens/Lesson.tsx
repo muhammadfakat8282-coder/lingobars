@@ -19,7 +19,7 @@ const VIEWS: Record<Ex['k'], React.ComponentType<ExProps<any>>> = {
   new: NewWord, tip: Tip, choose: Choose, pick: Pick, build: Build, listen: Listen, speak: Speak, match: Match, fill: Fill,
 }
 
-export function Lesson({ lesson, lang, onExit, onRetry, onDone }: { lesson: LessonT; lang: UiLang; onExit: () => void; onRetry: () => void; onDone: (o: Outcome) => void }) {
+export function Lesson({ lesson, lang, onExit, onRetry, onDone, onAnswer }: { lesson: LessonT; lang: UiLang; onExit: () => void; onRetry: () => void; onDone: (o: Outcome) => void; onAnswer?: (src: number, ok: boolean) => void }) {
   const uid = useRef(0)
   const [queue, setQueue] = useState<Item[]>(() => lesson.ex.map((ex, src) => ({ uid: uid.current++, src, ex })))
   const [pos, setPos] = useState(0)
@@ -45,6 +45,7 @@ export function Lesson({ lesson, lang, onExit, onRetry, onDone }: { lesson: Less
         setCleared((c) => new Set(c).add(item.src))
         return advance()
       }
+      onAnswer?.(item.src, r.ok)
       if (r.ok) {
         sfx.ok()
         stats.current.right++
