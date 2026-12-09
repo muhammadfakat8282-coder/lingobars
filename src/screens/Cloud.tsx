@@ -5,11 +5,13 @@ import { chat, cloudOn, resetPassword, signIn, signOut, signUp, useSession, type
 import { Mascot } from '../components/Mascot'
 import { Mic, Speaker } from '../components/Icons'
 import { AI_CHAT_ON } from '../config'
+import type { UiLang } from '../types'
 import { canListen, listen, say } from '../speech'
 
 /** Sign in / sign up with email and password. */
-export function AuthBox() {
-  const lang = useStore().ui!
+export function AuthBox({ lang: given }: { lang?: UiLang }) {
+  const stored = useStore().ui
+  const lang = given || stored!
   const [mode, setMode] = useState<'in' | 'up'>('up')
   const [email, setEmail] = useState('')
   const [pw, setPw] = useState('')

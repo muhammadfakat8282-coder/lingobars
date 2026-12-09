@@ -315,3 +315,5 @@ h1, h2, h3 { margin: 0; line-height: 1.15; text-wrap: balance }
 .mic-sm { color: var(--teal); background: var(--teal-l) }
 .mic-sm.rec { background: var(--rose); color: #fff }
 .chat-note { margin: 6px 0 0; font-size: 13px; color: var(--soft); text-align: center }
+.onb-auth { width: 100%; text-align: left }
+.onb .hint.left { align-self: stretch }

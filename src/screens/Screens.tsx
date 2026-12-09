@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { Lesson, UiLang } from '../types'
 import { t, tr } from '../i18n'
 import { EN, ALL_LESSONS } from '../course/en'
@@ -6,7 +6,8 @@ import { reset, set, useStore } from '../store'
 import { Mascot } from '../components/Mascot'
 import { Book, Check, Clock, Fire, Gem, Lock, Star, Target } from '../components/Icons'
 import type { Outcome } from './Lesson'
-import { AccountCard } from './Cloud'
+import { AccountCard, AuthBox } from './Cloud'
+import { cloudOn, useSession } from '../cloud'
 
 export function TopStats() {
   const s = useStore()
@@ -210,6 +211,12 @@ export function Profile() {
 export function Onboarding() {
   const [lang, setLang] = useState<UiLang | null>(null)
   const [goal, setGoal] = useState(10)
+  const [step, setStep] = useState<'goal' | 'acc'>('goal')
+  const session = useSession()
+  // Signed in (or came back from the email link): onboarding is done.
+  useEffect(() => {
+    if (lang && session) set({ ui: lang, goal })
+  }, [session, lang, goal])
   if (!lang)
     return (
       <div className="onb">
@@ -237,6 +244,22 @@ export function Onboarding() {
         </div>
       </div>
     )
+  if (step === 'acc')
+    return (
+      <div className="onb">
+        <div className="bubble-row">
+          <Mascot size={110} mood="happy" />
+          <div className="bubble">{t(lang, 'accQ')}</div>
+        </div>
+        <p className="hint left">{t(lang, 'accountTx')}</p>
+        <div className="onb-auth">
+          <AuthBox lang={lang} />
+        </div>
+        <button className="btn ghost" onClick={() => set({ ui: lang, goal })}>
+          {t(lang, 'skipAcc')}
+        </button>
+      </div>
+    )
   const G = [
     [5, 'g5'],
     [10, 'g10'],
@@ -260,8 +283,8 @@ export function Onboarding() {
         ))}
       </div>
       <p className="hint">{t(lang, 'goalNote')}</p>
-      <button className="btn primary wide" onClick={() => set({ ui: lang, goal })}>
-        {t(lang, 'start')}
+      <button className="btn primary wide" onClick={() => (cloudOn ? setStep('acc') : set({ ui: lang, goal }))}>
+        {t(lang, 'next')}
       </button>
     </div>
   )
