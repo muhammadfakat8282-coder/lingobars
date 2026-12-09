@@ -33,3 +33,7 @@ select cron.schedule(
        body := '{"action": "send"}'::jsonb
      ) $$
 );
+
+-- Tables made through the SQL API get no default grants: the function's service role needs them.
+grant all on table public.app_keys, public.push_subs to service_role;
+revoke all on table public.app_keys, public.push_subs from anon, authenticated;

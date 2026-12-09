@@ -109,14 +109,26 @@ const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { sta
 if (typeof Deno !== 'undefined')
   Deno.serve(async (req) => {
     if (req.method === 'OPTIONS') return new Response('ok', { headers: cors })
+    try {
+      return await handle(req)
+    } catch (e) {
+      console.error(e)
+      return json({ error: String((e as Error)?.message || e) }, 500)
+    }
+  })
+
+async function handle(req: Request): Promise<Response> {
     const { createClient } = await import('npm:@supabase/supabase-js@2')
     const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!)
 
     const getKeys = async (): Promise<Keys> => {
-      const { data } = await db.from('app_keys').select('pub, priv').eq('id', 1).maybeSingle()
+      const { data, error } = await db.from('app_keys').select('pub, priv').eq('id', 1).maybeSingle()
+      if (error) throw new Error(`app_keys read: ${error.message}`)
       if (data) return data as Keys
-      await db.from('app_keys').upsert({ id: 1, ...(await makeKeys()) }, { onConflict: 'id', ignoreDuplicates: true })
+      const made = await db.from('app_keys').upsert({ id: 1, ...(await makeKeys()) }, { onConflict: 'id', ignoreDuplicates: true })
+      if (made.error) throw new Error(`app_keys write: ${made.error.message}`)
       const again = await db.from('app_keys').select('pub, priv').eq('id', 1).single()
+      if (again.error) throw new Error(`app_keys reread: ${again.error.message}`)
       return again.data as Keys
     }
 
@@ -169,4 +181,4 @@ if (typeof Deno !== 'undefined')
     }
 
     return json({ error: 'unknown action' }, 400)
-  })
+}
