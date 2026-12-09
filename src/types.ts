@@ -5,7 +5,7 @@ export type L = { tg: string; ru: string }
 
 export type Ex =
   /** A new word or phrase: card with audio. */
-  | { k: 'new'; en: string; tr: L; pic?: string }
+  | { k: 'new'; en: string; tr: L; pic?: string; ex?: [string, L] }
   /** A grammar explanation in the learner's own language. */
   | { k: 'tip'; title: L; body: L; examples?: [string, L][] }
   /** Hear/see English, choose the meaning. */

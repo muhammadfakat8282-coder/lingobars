@@ -372,3 +372,20 @@ h1, h2, h3 { margin: 0; line-height: 1.15; text-wrap: balance }
 .chip:disabled { cursor: default }
 .node.read > button { background: linear-gradient(180deg, #9b80ff, var(--violet)); color: #fff; box-shadow: 0 7px 0 color-mix(in srgb, var(--violet) 65%, #000) }
 .node.read.done > button { opacity: .85 }
+
+/* Vocabulary topics */
+.nw-ex { display: flex; align-items: center; gap: 10px; text-align: start; margin-top: 16px; padding: 10px 12px; border-radius: 14px; background: var(--bg); border: 1.5px solid var(--line) }
+.nw-ex b { display: block; font-size: 17px }
+.nw-ex span { color: var(--soft); font-size: 15px }
+.w-h { font-size: 22px; margin: 26px 0 4px }
+.w-sub { margin: 0 0 14px; color: var(--soft) }
+.tp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px }
+.tp { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 14px; border-radius: 18px; border: 2px solid color-mix(in srgb, var(--u) 30%, var(--line)); background: color-mix(in srgb, var(--u) 7%, var(--card)); color: var(--ink); font: inherit; text-align: start; cursor: pointer; box-shadow: 0 3px 0 color-mix(in srgb, var(--u) 30%, var(--line)) }
+.tp:active { transform: translateY(2px); box-shadow: 0 1px 0 color-mix(in srgb, var(--u) 30%, var(--line)) }
+.tp-pic { font-size: 34px; line-height: 1.1 }
+.tp-lv { position: absolute; top: 10px; right: 12px; font-size: 12px; font-weight: 800; color: var(--u) }
+.tp b { font-size: 16px; line-height: 1.25 }
+.tp small { color: var(--soft); font-size: 13px }
+.tp-bar { width: 100%; height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; margin-top: 4px }
+.tp-bar i { display: block; height: 100%; background: var(--u); border-radius: 4px }
+.tp.full .tp-bar i { background: var(--teal) }

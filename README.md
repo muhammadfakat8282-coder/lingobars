@@ -66,6 +66,9 @@ Every unit also ends with an optional **reading lesson**: a short text or dialog
 25. Linking and phrasal verbs: *although/despite/however*, *so/such … that*, *give up, find out, turn down…*.
 26. Society and letters: non-defining relative clauses (*who, whose, where*), *the more…, the better*, formal letters.
 
+**Vocabulary by topic** (Words tab): every word has a picture, audio and an example sentence with its translation. Lessons are built from the word list: 8 words a lesson, in two groups of four, then the words inside sentences (listen, build, speak). The words join the review.
+- Batch 1 (240 words): food, animals, time and months, clothes, nature and weather, everyday verbs, town and directions, school, jobs, feelings and character.
+
 **C1 (next).**
 
 ## Roadmap

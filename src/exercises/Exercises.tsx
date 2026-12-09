@@ -64,6 +64,17 @@ export function NewWord({ ex, lang }: ExProps<'new'>) {
           {ex.en} <SayBtn text={ex.en} />
         </div>
         <div className="trl">{tr(lang, ex.tr)}</div>
+        {ex.ex && (
+          <div className="nw-ex">
+            <button className="say sm" onClick={() => say(ex.ex![0])} aria-label="Play">
+              <Speaker size={18} />
+            </button>
+            <div>
+              <b>{ex.ex[0]}</b>
+              <span>{tr(lang, ex.ex[1])}</span>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   )

@@ -2,6 +2,8 @@ import { useMemo, useState } from 'react'
 import { nWords, t, tr } from '../i18n'
 import { cardOf, MAX_BOX, useStore } from '../store'
 import { dueWords, learnt } from '../review'
+import { TOPICS, TOPIC_LESSONS } from '../course/topics'
+import type { Lesson } from '../types'
 import { say } from '../speech'
 import { Mascot } from '../components/Mascot'
 import { Speaker } from '../components/Icons'
@@ -11,7 +13,7 @@ type Filter = 'all' | 'weak' | 'known'
 /** How well a word is remembered, as 0–4 filled bars. */
 const level = (b: number) => Math.round((Math.min(b, MAX_BOX) / MAX_BOX) * 4)
 
-export function Words({ onPractice }: { onPractice: () => void }) {
+export function Words({ onPractice, onStart }: { onPractice: () => void; onStart: (l: Lesson) => void }) {
   const s = useStore()
   const lang = s.ui!
   const [q, setQ] = useState('')
@@ -51,8 +53,33 @@ export function Words({ onPractice }: { onPractice: () => void }) {
         </div>
       </div>
 
+      <h2 className="w-h">{t(lang, 'topics')}</h2>
+      <p className="w-sub">{t(lang, 'topicsTx')}</p>
+      <div className="tp-grid">
+        {TOPICS.map((tp) => {
+          const ls = TOPIC_LESSONS[tp.id]
+          const done = ls.filter((x) => s.done[x.id]).length
+          // The next new lesson; once all are done, any lesson again for practice.
+          const next = ls.find((x) => !s.done[x.id]) ?? ls[Math.floor(Math.random() * ls.length)]
+          return (
+            <button key={tp.id} className={`tp ${done === ls.length ? 'full' : ''}`} style={{ '--u': tp.color } as React.CSSProperties} onClick={() => onStart(next)}>
+              <span className="tp-pic">{tp.pic}</span>
+              <span className="tp-lv">{tp.level}</span>
+              <b>{tr(lang, tp.title)}</b>
+              <small>
+                {tp.words.length} {nWords(lang, tp.words.length)}
+              </small>
+              <span className="tp-bar" aria-label={`${done}/${ls.length}`}>
+                <i style={{ width: `${(done / ls.length) * 100}%` }} />
+              </span>
+            </button>
+          )
+        })}
+      </div>
+
       {all.length > 0 && (
         <>
+          <h2 className="w-h">{t(lang, 'myWords')}</h2>
           <div className="w-tools">
             <input className="w-search" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t(lang, 'search')} aria-label={t(lang, 'search')} />
             <div className="seg" role="tablist">

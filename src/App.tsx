@@ -89,7 +89,7 @@ export default function App() {
         </header>
         <main className="content">
           {tab === 'learn' && <Path onStart={startLesson} onReview={startReview} />}
-          {tab === 'words' && <Words onPractice={startReview} />}
+          {tab === 'words' && <Words onPractice={startReview} onStart={startLesson} />}
           {tab === 'talk' && <Talk onAccount={() => setTab('me')} />}
           {tab === 'me' && <Profile />}
         </main>

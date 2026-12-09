@@ -1,5 +1,6 @@
 import type { Ex, L, Lesson } from './types'
 import { ALL_LESSONS } from './course/en'
+import { ALL_TOPIC_LESSONS } from './course/topics'
 import { cardOf, dayNum, type State } from './store'
 
 export type Word = { key: string; en: string; tr: L; pic?: string }
@@ -7,7 +8,7 @@ export type Word = { key: string; en: string; tr: L; pic?: string }
 /** Every word and phrase the course teaches, in course order. Keys match State.words. */
 export const VOCAB: Word[] = (() => {
   const seen = new Map<string, Word>()
-  for (const l of ALL_LESSONS)
+  for (const l of [...ALL_LESSONS, ...ALL_TOPIC_LESSONS])
     for (const e of l.ex)
       if (e.k === 'new' && !seen.has(e.en.toLowerCase())) seen.set(e.en.toLowerCase(), { key: e.en.toLowerCase(), en: e.en, tr: e.tr, pic: e.pic })
   return [...seen.values()]
