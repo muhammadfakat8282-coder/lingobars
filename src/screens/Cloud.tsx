@@ -4,6 +4,7 @@ import { useStore } from '../store'
 import { chat, cloudOn, resetPassword, signIn, signOut, signUp, useSession, type ChatMsg } from '../cloud'
 import { Mascot } from '../components/Mascot'
 import { Mic, Speaker } from '../components/Icons'
+import { AI_CHAT_ON } from '../config'
 import { canListen, listen, say } from '../speech'
 
 /** Sign in / sign up with email and password. */
@@ -124,13 +125,13 @@ export function Talk({ onAccount }: { onAccount: () => void }) {
   const end = useRef<HTMLDivElement>(null)
   useEffect(() => end.current?.scrollIntoView({ block: 'end', behavior: 'smooth' }), [lines])
 
-  if (!cloudOn || !session)
+  if (!AI_CHAT_ON || !cloudOn || !session)
     return (
       <div className="talk">
         <Mascot size={150} mood="talk" />
         <h2>{t(lang, 'talkT')}</h2>
         <p>{t(lang, 'talkTx').replace(/^[^:]+:\s*/, '')}</p>
-        {cloudOn ? (
+        {AI_CHAT_ON && cloudOn ? (
           <button className="btn primary wide" onClick={onAccount}>
             {t(lang, 'needAcc')}
           </button>
