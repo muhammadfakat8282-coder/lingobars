@@ -1,3 +1,4 @@
+-- Safe to run more than once.
 -- Lingobars: learner profiles (progress synced across devices) and AI chat usage limits.
 
 create table if not exists public.profiles (
@@ -17,8 +18,11 @@ create table if not exists public.profiles (
 
 alter table public.profiles enable row level security;
 
+drop policy if exists "own profile: read" on public.profiles;
 create policy "own profile: read" on public.profiles for select using (auth.uid() = id);
+drop policy if exists "own profile: insert" on public.profiles;
 create policy "own profile: insert" on public.profiles for insert with check (auth.uid() = id);
+drop policy if exists "own profile: update" on public.profiles;
 create policy "own profile: update" on public.profiles for update using (auth.uid() = id) with check (auth.uid() = id);
 
 -- A profile row for every new account.
@@ -42,6 +46,7 @@ create table if not exists public.chat_usage (
 );
 
 alter table public.chat_usage enable row level security;
+drop policy if exists "own usage: read" on public.chat_usage;
 create policy "own usage: read" on public.chat_usage for select using (auth.uid() = user_id);
 
 -- Called by the bars-chat function (service role): adds one message, returns today's total.
