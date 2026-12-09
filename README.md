@@ -74,6 +74,16 @@ Every unit also ends with an optional **reading lesson**: a short text or dialog
 
 **C1 (next).**
 
+## Daily reminder
+
+Profile → *Daily reminder*: the learner picks a time; if they have not practised by then, a push notification comes (Web Push, no third-party service).
+
+Setup, once:
+1. Supabase → Edge Functions → new function `bars-push`, code from `supabase/functions/bars-push/index.ts`; turn **off** "Verify JWT".
+2. Supabase → SQL Editor → run `supabase/migrations/0003_push.sql` (tables + a pg_cron job every 15 minutes).
+
+No secrets: the function creates its VAPID key pair on first use and keeps it in `app_keys` (service role only). On iPhone, notifications work only after *Add to Home Screen* (iOS 16.4+).
+
 ## Roadmap
 
 1. More A1–A2 content, review mode with spaced repetition

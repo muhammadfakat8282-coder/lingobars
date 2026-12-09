@@ -3,6 +3,7 @@ import type { Lesson as LessonT } from './types'
 import { t } from './i18n'
 import { finishLesson, finishReview, getState, useStore } from './store'
 import { makeReview, pickWords } from './review'
+import { markActive } from './reminder'
 import { Words } from './screens/Words'
 import { Lesson, type Outcome } from './screens/Lesson'
 import { Onboarding, Path, Profile, Results, TopStats } from './screens/Screens'
@@ -59,6 +60,7 @@ export default function App() {
         onDone={(o) => {
           if (review.current) finishReview(o.xp, review.current.results)
           else finishLesson(lesson.id, o.xp, o.words)
+          markActive()
           setOutcome(o)
         }}
       />

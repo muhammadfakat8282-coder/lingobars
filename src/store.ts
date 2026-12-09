@@ -14,12 +14,14 @@ export type State = {
   todayDay: string
   /** Spaced repetition: word -> memory box (0 weak … 6 known) and the day it is due. */
   srs: Record<string, Card>
+  /** Daily reminder on this device, and its local time (HH:MM). */
+  remind: { on: boolean; time: string }
 }
 
 export type Card = { b: number; due: number }
 
 const KEY = 'lingobars:v1'
-const fresh: State = { ui: null, goal: 10, xp: 0, done: {}, words: [], streak: 0, best: 0, lastDay: '', todayXp: 0, todayDay: '', srs: {} }
+const fresh: State = { ui: null, goal: 10, xp: 0, done: {}, words: [], streak: 0, best: 0, lastDay: '', todayXp: 0, todayDay: '', srs: {}, remind: { on: false, time: '19:00' } }
 
 export const dayKey = (d = new Date()) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`
 const yesterday = () => dayKey(new Date(Date.now() - 864e5))

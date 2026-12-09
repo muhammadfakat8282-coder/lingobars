@@ -9,6 +9,7 @@ import { dueWords } from '../review'
 import type { Outcome } from './Lesson'
 import { AccountCard, AuthBox } from './Cloud'
 import { cloudOn, useSession } from '../cloud'
+import { disableReminder, enableReminder, needsInstall, pushSupported } from '../reminder'
 
 export function TopStats() {
   const s = useStore()
@@ -198,6 +199,7 @@ export function Profile() {
         </div>
       </div>
       <AccountCard />
+      <ReminderCard />
       <h3>{t(lang, 'uiLang')}</h3>
       <div className="seg">
         {(['tg', 'ru'] as const).map((l) => (
@@ -217,6 +219,67 @@ export function Profile() {
       <button className="btn ghost danger-t" onClick={() => confirm(t(lang, 'resetQ')) && reset()}>
         {t(lang, 'reset')}
       </button>
+    </div>
+  )
+}
+
+/** Daily reminder: a switch and a time; the server sends a push if the learner has not practised by then. */
+function ReminderCard() {
+  const s = useStore()
+  const lang = s.ui!
+  const [busy, setBusy] = useState(false)
+  const [msg, setMsg] = useState<'remindDenied' | 'remindError' | null>(null)
+  const ok = pushSupported()
+  const ios = needsInstall()
+  const on = s.remind.on && ok
+
+  const turnOn = async (time: string) => {
+    setBusy(true)
+    setMsg(null)
+    const r = await enableReminder(time)
+    setBusy(false)
+    if (r === 'denied') setMsg('remindDenied')
+    if (r === 'error') setMsg('remindError')
+  }
+
+  return (
+    <div className="rm-card">
+      <div className="rm-head">
+        <Clock size={28} className="c-teal" />
+        <div className="rm-tx">
+          <b>{t(lang, 'remind')}</b>
+          <small>{t(lang, 'remindTx')}</small>
+        </div>
+        <button
+          className={`switch ${on ? 'on' : ''}`}
+          role="switch"
+          aria-checked={on}
+          aria-label={t(lang, 'remind')}
+          disabled={busy || !ok || ios}
+          onClick={() => (on ? disableReminder() : turnOn(s.remind.time))}
+        >
+          <i />
+        </button>
+      </div>
+      {ok && !ios && (
+        <label className="rm-time">
+          <span>{t(lang, 'remindTime')}</span>
+          <input
+            type="time"
+            value={s.remind.time}
+            disabled={busy}
+            onChange={(e) => {
+              const time = e.target.value || '19:00'
+              set({ remind: { on: s.remind.on, time } })
+              if (on) turnOn(time)
+            }}
+          />
+          <em>{on ? t(lang, 'remindOn') : t(lang, 'remindOff')}</em>
+        </label>
+      )}
+      {!ok && <p className="rm-note">{t(lang, 'remindNo')}</p>}
+      {ok && ios && <p className="rm-note">{t(lang, 'remindIos')}</p>}
+      {msg && <p className="rm-note warn">{t(lang, msg)}</p>}
     </div>
   )
 }
