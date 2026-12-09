@@ -40,7 +40,15 @@ Built on the CEFR levels. The content is our own; no textbook is copied. At the 
 7. Home: rooms, furniture, *on/under/in*, possessives, *'s*.
 8. Skills and free time: *can/can't*, *like + -ing*, the present continuous.
 
-**A2 (next):** the past (*was/were*, regular and irregular verbs), future plans (*going to*), comparisons, health, travel, weather and work.
+**A2 (done):**
+9. Yesterday: *was/were*, *-ed* verbs, irregular verbs, *did/didn't*.
+10. Plans: *going to*, invitations (*Would you like…?*, *Let's*), the weather and *will*.
+11. Comparison: *-er than*, *more* and *better*, *the biggest* and *the most*.
+12. Health: the body, *hurts*, *have a cold*, *should*.
+13. Travel: the airport, the hotel (*I'd like*), *have to* and *don't have to*.
+14. Work: jobs, *always/usually/never*, *Have you ever…?*
+
+**B1 (next).**
 
 ## Roadmap
 

@@ -1,5 +1,6 @@
 import type { Course, L } from '../types'
 import { A1_MORE } from './en_a1b'
+import { A2 } from './en_a2'
 
 const l = (tg: string, ru: string): L => ({ tg, ru })
 
@@ -383,6 +384,7 @@ export const EN: Course = {
       ],
     },
     ...A1_MORE,
+    ...A2,
   ],
 }
 

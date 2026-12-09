@@ -149,6 +149,7 @@ export function Profile() {
   const s = useStore()
   const lang = s.ui!
   const lessons = Object.keys(s.done).length
+  const level = (EN.units.find((u) => u.lessons.some((x) => !s.done[x.id])) ?? EN.units[EN.units.length - 1]).level
   return (
     <div className="profile">
       <div className="prof-head">
@@ -156,7 +157,7 @@ export function Profile() {
         <div>
           <h2>Lingobars</h2>
           <p>
-            {t(lang, 'course')} · {t(lang, 'level')} A1
+            {t(lang, 'course')} · {t(lang, 'level')} {level}
           </p>
         </div>
       </div>
