@@ -22,6 +22,8 @@ export type Ex =
   | { k: 'match'; pairs: [string, L][] }
   /** Fill the gap (grammar). */
   | { k: 'fill'; before: string; after: string; opts: string[]; ans: number; tr: L }
+  /** Someone speaks to you: choose the fitting reply (a conversation step). */
+  | { k: 'reply'; say: string; tr: L; opts: string[]; ans: number }
   /** Read a short text (or dialogue), then answer questions about it. */
   | { k: 'read'; title: string; text: string; tr: L; qs: { q: string; qtr: L; opts: string[]; ans: number }[] }
 

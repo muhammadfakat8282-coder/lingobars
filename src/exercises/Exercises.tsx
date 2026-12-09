@@ -160,6 +160,25 @@ export function Choose({ ex, lang, locked, setCheck }: ExProps<'choose'>) {
   )
 }
 
+/** A conversation step: the other person speaks; the learner picks the natural, correct reply. */
+export function Reply({ ex, lang, locked, setCheck }: ExProps<'reply'>) {
+  const [sel, setSel] = useState<number | null>(null)
+  useEffect(() => say(ex.say), [ex.say])
+  useEffect(() => {
+    setCheck(sel === null ? null : () => ({ ok: sel === ex.ans, solution: ex.opts[ex.ans] }))
+  }, [sel, ex, setCheck])
+  return (
+    <div>
+      <h2 className="ex-h">{t(lang, 'reply')}</h2>
+      <Bubble>
+        <span className="en-big">{ex.say}</span> <SayBtn text={ex.say} />
+        {locked && <span className="rp-tr">{tr(lang, ex.tr)}</span>}
+      </Bubble>
+      <Options opts={ex.opts} sel={sel} setSel={setSel} locked={locked} ans={ex.ans} en />
+    </div>
+  )
+}
+
 export function Pick({ ex, lang, locked, setCheck }: ExProps<'pick'>) {
   const [sel, setSel] = useState<number | null>(null)
   useEffect(() => {

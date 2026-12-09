@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { Ex, Lesson as LessonT, Result, UiLang } from '../types'
 import { t } from '../i18n'
 import { sfx } from '../speech'
-import { Build, Choose, Fill, Listen, Match, NewWord, Pick, Read, Speak, Tip, type ExProps } from '../exercises/Exercises'
+import { Build, Choose, Fill, Listen, Match, NewWord, Pick, Read, Reply, Speak, Tip, type ExProps } from '../exercises/Exercises'
 import { Check, Close, Heart } from '../components/Icons'
 import { Mascot } from '../components/Mascot'
 
@@ -16,7 +16,7 @@ type Item = { uid: number; src: number; ex: Ex }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const VIEWS: Record<Ex['k'], React.ComponentType<ExProps<any>>> = {
-  new: NewWord, tip: Tip, choose: Choose, pick: Pick, build: Build, listen: Listen, speak: Speak, match: Match, fill: Fill, read: Read,
+  new: NewWord, tip: Tip, choose: Choose, pick: Pick, build: Build, listen: Listen, speak: Speak, match: Match, fill: Fill, read: Read, reply: Reply,
 }
 
 export function Lesson({ lesson, lang, onExit, onRetry, onDone, onAnswer }: { lesson: LessonT; lang: UiLang; onExit: () => void; onRetry: () => void; onDone: (o: Outcome) => void; onAnswer?: (src: number, ok: boolean) => void }) {

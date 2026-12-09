@@ -56,6 +56,8 @@ Built on the CEFR levels. The content is our own; no textbook is copied. At the 
 19. Opinions: *I think*, *agree*, *might/must/can't*, *too/enough*.
 20. Technology and work: *-ing* or *to*, phone and internet language, job interviews, reported speech.
 
+B1 and B2 units have five lessons each: lesson 4 corrects the mistakes Tajik and Russian speakers typically make with the unit's grammar, and lesson 5 is a **conversation** built on the *reply* exercise (someone speaks, you choose the natural, correct answer).
+
 Every unit also ends with an optional **reading lesson**: a short text or dialogue built from that unit's words and grammar, with listening, a translation on demand and comprehension questions. Reading lessons never block the path.
 
 **B2 (done):**

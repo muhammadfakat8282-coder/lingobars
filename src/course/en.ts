@@ -4,6 +4,8 @@ import { A2 } from './en_a2'
 import { B1 } from './en_b1'
 import { B2, READING_B2 } from './en_b2'
 import { READING } from './en_read'
+import { B1_MORE } from './en_b1x'
+import { B2_MORE } from './en_b2x'
 
 const l = (tg: string, ru: string): L => ({ tg, ru })
 
@@ -393,8 +395,10 @@ export const EN: Course = {
   ],
 }
 
-// Each unit ends with its optional reading lesson.
+// B1 and B2 units get their mistakes and conversation lessons; each unit ends with its optional reading lesson.
 for (const u of EN.units) {
+  const more = B1_MORE[u.id] ?? B2_MORE[u.id]
+  if (more) u.lessons = [...u.lessons, ...more]
   const r = READING[u.id] ?? READING_B2[u.id]
   if (r) u.lessons = [...u.lessons, r]
 }
