@@ -26,6 +26,22 @@ npm run build    # output in dist/
 - `src/i18n.ts`: interface text in Tajik and Russian
 - `src/speech.ts`: text-to-speech, speech recognition, sounds
 
+## Curriculum
+
+Built on the CEFR levels. The content is our own; no textbook is copied. At the end of each level, the vocabulary is checked against the public Cambridge word lists.
+
+**A1 (done):**
+1. Introductions: greetings, name, *to be*, countries, numbers.
+2. Family: family words, *have/has*, adjectives.
+3. Food and drink: *a/an*, *like/don't like*, café phrases, the present simple.
+4. My day: days, time, routines, *-s/-es*, questions with *do/does*.
+5. City: places, *there is/are*, directions, transport (*by bus*).
+6. Shopping: colours, clothes, *this/these*, prices, shop phrases.
+7. Home: rooms, furniture, *on/under/in*, possessives, *'s*.
+8. Skills and free time: *can/can't*, *like + -ing*, the present continuous.
+
+**A2 (next):** the past (*was/were*, regular and irregular verbs), future plans (*going to*), comparisons, health, travel, weather and work.
+
 ## Roadmap
 
 1. More A1–A2 content, review mode with spaced repetition
