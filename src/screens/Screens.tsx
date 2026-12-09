@@ -1,0 +1,285 @@
+import { useState } from 'react'
+import type { Lesson, UiLang } from '../types'
+import { t, tr } from '../i18n'
+import { EN, ALL_LESSONS } from '../course/en'
+import { reset, set, useStore } from '../store'
+import { Mascot } from '../components/Mascot'
+import { Book, Check, Clock, Fire, Gem, Lock, Star, Target } from '../components/Icons'
+import type { Outcome } from './Lesson'
+
+export function TopStats() {
+  const s = useStore()
+  const lang = s.ui!
+  const goalXp = s.goal * 2
+  return (
+    <div className="stats">
+      <span className="flag" title={t(lang, 'course')}>
+        <svg viewBox="0 0 30 20" width="30" height="20" aria-hidden="true">
+          <rect width="30" height="20" rx="3" fill="#24418f" />
+          <path d="M0 0l30 20M30 0 0 20" stroke="#fff" strokeWidth="4" />
+          <path d="M0 0l30 20M30 0 0 20" stroke="#d63a3a" strokeWidth="1.6" />
+          <path d="M15 0v20M0 10h30" stroke="#fff" strokeWidth="6" />
+          <path d="M15 0v20M0 10h30" stroke="#d63a3a" strokeWidth="3.4" />
+        </svg>
+        EN
+      </span>
+      <span className={`st fire ${s.lastDay && s.streak ? 'on' : ''}`} title={t(lang, 'streak')}>
+        <Fire /> {s.streak}
+      </span>
+      <span className="st gem" title="XP">
+        <Gem /> {s.xp}
+      </span>
+      <span className="st goal" title={t(lang, 'dailyGoal')}>
+        <svg viewBox="0 0 36 36" width="30" height="30" aria-hidden="true">
+          <circle cx="18" cy="18" r="14" fill="none" stroke="var(--line)" strokeWidth="5" />
+          <circle cx="18" cy="18" r="14" fill="none" stroke="var(--apricot)" strokeWidth="5" strokeLinecap="round" strokeDasharray={`${Math.min(1, s.todayXp / goalXp) * 88} 88`} transform="rotate(-90 18 18)" />
+        </svg>
+        <small>
+          {Math.min(s.todayXp, goalXp)}/{goalXp}
+        </small>
+      </span>
+    </div>
+  )
+}
+
+export function Path({ onStart }: { onStart: (l: Lesson) => void }) {
+  const s = useStore()
+  const lang = s.ui!
+  const [open, setOpen] = useState<string | null>(null)
+  const firstOpen = ALL_LESSONS.findIndex((l) => !s.done[l.id])
+  let n = 0
+  return (
+    <div className="path">
+      {EN.units.map((u, ui) => (
+        <section key={u.id} className="unit" style={{ '--u': u.color } as React.CSSProperties}>
+          <div className="unit-head">
+            <div>
+              <small>
+                {u.level} · {t(lang, 'unit')} {ui + 1}
+              </small>
+              <h2>{tr(lang, u.title)}</h2>
+              <p>{tr(lang, u.desc)}</p>
+            </div>
+            <Book size={30} />
+          </div>
+          <div className="nodes">
+            {u.lessons.map((l, li) => {
+              const idx = n++
+              const done = !!s.done[l.id]
+              const cur = idx === firstOpen
+              const locked = !done && !cur
+              const x = [0, 52, 78, 52, 0, -52, -78, -52][li % 8]
+              return (
+                <div key={l.id} className={`node ${done ? 'done' : cur ? 'cur' : 'locked'}`} style={{ '--x': `${x}px` } as React.CSSProperties}>
+                  {cur && open !== l.id && <span className="start-bub">{t(lang, 'start')}</span>}
+                  <button onClick={() => setOpen(open === l.id ? null : l.id)} aria-label={tr(lang, l.title)} aria-expanded={open === l.id}>
+                    {done ? <Check size={34} /> : locked ? <Lock size={30} /> : <Star size={36} />}
+                  </button>
+                  {open === l.id && (
+                    <div className="pop">
+                      <b>{tr(lang, l.title)}</b>
+                      <small>
+                        {t(lang, 'lesson')} {li + 1} / {u.lessons.length}
+                      </small>
+                      {locked ? (
+                        <p>{t(lang, 'locked')}</p>
+                      ) : (
+                        <button className="btn primary sm" onClick={() => onStart(l)}>
+                          {done ? t(lang, 'again') : t(lang, 'start')} +{10} XP
+                        </button>
+                      )}
+                    </div>
+                  )}
+                </div>
+              )
+            })}
+            {ui === 0 && (
+              <div className="path-mascot">
+                <Mascot size={110} mood={firstOpen > 2 || firstOpen === -1 ? 'happy' : 'idle'} />
+              </div>
+            )}
+          </div>
+        </section>
+      ))}
+    </div>
+  )
+}
+
+export function Results({ o, lang, onNext }: { o: Outcome; lang: UiLang; onNext: () => void }) {
+  const mm = `${Math.floor(o.seconds / 60)}:${String(o.seconds % 60).padStart(2, '0')}`
+  return (
+    <div className="results">
+      <div className="confetti" aria-hidden="true">
+        {Array.from({ length: 28 }, (_, i) => (
+          <i key={i} style={{ left: `${(i * 37) % 100}%`, animationDelay: `${(i % 7) * 0.12}s`, background: ['#12a4a0', '#ff9b3d', '#7a5af5', '#ffd23f', '#e5484d'][i % 5] }} />
+        ))}
+      </div>
+      <Mascot mood="happy" size={170} className="hop" />
+      <h1>{t(lang, 'lessonDone')}</h1>
+      <div className="cards">
+        <div className="sc apricot">
+          <small>XP</small>
+          <b>
+            <Gem size={22} /> +{o.xp}
+          </b>
+        </div>
+        <div className="sc teal">
+          <small>{t(lang, 'accuracy')}</small>
+          <b>
+            <Target size={22} /> {o.accuracy}%
+          </b>
+        </div>
+        <div className="sc violet">
+          <small>{t(lang, 'time')}</small>
+          <b>
+            <Clock size={22} /> {mm}
+          </b>
+        </div>
+      </div>
+      <button className="btn primary wide" onClick={onNext} autoFocus>
+        {t(lang, 'next')}
+      </button>
+    </div>
+  )
+}
+
+export function Talk() {
+  const lang = useStore().ui!
+  return (
+    <div className="talk">
+      <Mascot size={150} mood="talk" />
+      <span className="pill">{t(lang, 'soon')}</span>
+      <h2>{t(lang, 'talkT')}</h2>
+      <p>{t(lang, 'talkTx')}</p>
+      <div className="chat-demo" aria-hidden="true">
+        <div className="msg bot">Hi! I'm Bars. Where are you from?</div>
+        <div className="msg me">I from Tajikistan.</div>
+        <div className="msg bot">
+          Great! 🙂 <s>I from</s> → <b>I am from</b> Tajikistan.
+        </div>
+      </div>
+    </div>
+  )
+}
+
+export function Profile() {
+  const s = useStore()
+  const lang = s.ui!
+  const lessons = Object.keys(s.done).length
+  return (
+    <div className="profile">
+      <div className="prof-head">
+        <Mascot size={96} mood="happy" />
+        <div>
+          <h2>Lingobars</h2>
+          <p>
+            {t(lang, 'course')} · {t(lang, 'level')} A1
+          </p>
+        </div>
+      </div>
+      <div className="grid4">
+        <div className="tile-stat">
+          <Fire className="c-fire" />
+          <b>{s.streak}</b>
+          <small>{t(lang, 'streak')}</small>
+        </div>
+        <div className="tile-stat">
+          <Gem className="c-gem" />
+          <b>{s.xp}</b>
+          <small>{t(lang, 'totalXp')}</small>
+        </div>
+        <div className="tile-stat">
+          <Book className="c-teal" />
+          <b>
+            {lessons}/{ALL_LESSONS.length}
+          </b>
+          <small>{t(lang, 'lessonsDone')}</small>
+        </div>
+        <div className="tile-stat">
+          <Star className="c-violet" />
+          <b>{s.words.length}</b>
+          <small>{t(lang, 'wordsLearned')}</small>
+        </div>
+      </div>
+      <h3>{t(lang, 'uiLang')}</h3>
+      <div className="seg">
+        {(['tg', 'ru'] as const).map((l) => (
+          <button key={l} aria-pressed={lang === l} onClick={() => set({ ui: l })}>
+            {l === 'tg' ? 'Тоҷикӣ' : 'Русский'}
+          </button>
+        ))}
+      </div>
+      <h3>{t(lang, 'dailyGoal')}</h3>
+      <div className="seg">
+        {[5, 10, 15, 20].map((g) => (
+          <button key={g} aria-pressed={s.goal === g} onClick={() => set({ goal: g })}>
+            {g} {lang === 'tg' ? 'дақ.' : 'мин'}
+          </button>
+        ))}
+      </div>
+      <button className="btn ghost danger-t" onClick={() => confirm(t(lang, 'resetQ')) && reset()}>
+        {t(lang, 'reset')}
+      </button>
+    </div>
+  )
+}
+
+export function Onboarding() {
+  const [lang, setLang] = useState<UiLang | null>(null)
+  const [goal, setGoal] = useState(10)
+  if (!lang)
+    return (
+      <div className="onb">
+        <Mascot size={170} mood="happy" className="hop" />
+        <h1 className="logo">
+          Lingo<span>bars</span>
+        </h1>
+        <p className="onb-tag">
+          {t('tg', 'tagline')}
+          <br />
+          {t('ru', 'tagline')}
+        </p>
+        <div className="onb-q">
+          {t('tg', 'chooseLang')} / {t('ru', 'chooseLang')}
+        </div>
+        <div className="lang-pick">
+          <button className="opt big" onClick={() => setLang('tg')}>
+            <span className="lp-flag tj" aria-hidden="true" />
+            Тоҷикӣ
+          </button>
+          <button className="opt big" onClick={() => setLang('ru')}>
+            <span className="lp-flag ru" aria-hidden="true" />
+            Русский
+          </button>
+        </div>
+      </div>
+    )
+  const G = [
+    [5, 'g5'],
+    [10, 'g10'],
+    [15, 'g15'],
+    [20, 'g20'],
+  ] as const
+  return (
+    <div className="onb">
+      <div className="bubble-row">
+        <Mascot size={110} mood="talk" />
+        <div className="bubble">{t(lang, 'goalTitle')}</div>
+      </div>
+      <div className="goal-list">
+        {G.map(([m, k]) => (
+          <button key={m} className={`opt goal-opt ${goal === m ? 'sel' : ''}`} onClick={() => setGoal(m)}>
+            <b>{t(lang, k)}</b>
+            <span>
+              {m} {t(lang, 'min')}
+            </span>
+          </button>
+        ))}
+      </div>
+      <p className="hint">{t(lang, 'goalNote')}</p>
+      <button className="btn primary wide" onClick={() => set({ ui: lang, goal })}>
+        {t(lang, 'start')}
+      </button>
+    </div>
+  )
+}
