@@ -58,7 +58,15 @@ Built on the CEFR levels. The content is our own; no textbook is copied. At the 
 
 Every unit also ends with an optional **reading lesson**: a short text or dialogue built from that unit's words and grammar, with listening, a translation on demand and comprehension questions. Reading lessons never block the path.
 
-**B2 (next).**
+**B2 (done):**
+21. The full story: the past perfect (*had left*), the present perfect continuous (*have been waiting*), and tenses working together in a story.
+22. Regrets: the third conditional, *wish* and *if only*, *should have*.
+23. News and reporting: reported questions, reporting verbs (*advise, warn, refuse, suggest*), *It is said that…*.
+24. Finer grammar: *must/might/can't have*, *be/get used to*, *have something done*.
+25. Linking and phrasal verbs: *although/despite/however*, *so/such … that*, *give up, find out, turn down…*.
+26. Society and letters: non-defining relative clauses (*who, whose, where*), *the more…, the better*, formal letters.
+
+**C1 (next).**
 
 ## Roadmap
 

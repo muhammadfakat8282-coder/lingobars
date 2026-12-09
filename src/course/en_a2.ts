@@ -503,7 +503,7 @@ export const A2: Unit[] = [
           },
           { k: 'new', en: 'Is breakfast included?', tr: l('Наҳорӣ ба нарх дохил аст?', 'Завтрак включён?'), pic: '🍳' },
           { k: 'fill', before: "I'd like", after: 'book a room.', opts: ['to', 'for', 'a'], ans: 0, tr: l('Ман мехоҳам ҳуҷра фармоиш диҳам.', 'Я хотел бы забронировать номер.') },
-          { k: 'fill', before: 'A room for three', after: ', please.', opts: ['nights', 'night', 'a night'], ans: 0, tr: l('Барои се шаб як ҳуҷра, лутфан.', 'Номер на три ночи, пожалуйста.') },
+          { k: 'fill', before: 'I would like a room for three', after: 'from Monday.', opts: ['nights', 'night', 'a night'], ans: 0, tr: l('Аз душанбе барои се шаб як ҳуҷра мехоҳам.', 'Я бы хотел номер на три ночи с понедельника.') },
           { k: 'pick', q: l('Калиди ман дар куҷост?', 'Где мой ключ?'), opts: ['Where is my key?', 'Where my key is?', 'Where are my key?'], ans: 0 },
           { k: 'build', q: l('Ба ман барои ду шаб як ҳуҷра лозим аст.', 'Я хотел бы номер на две ночи.'), ans: "I'd like a room for two nights", extra: ['want', 'to', 'night'] },
           { k: 'match', pairs: [['hotel', l('меҳмонхона', 'гостиница')], ['key', l('калид', 'ключ')], ['room', l('ҳуҷра', 'комната, номер')], ['book', l('фармоиш додан', 'бронировать')], ['night', l('шаб', 'ночь')]] },

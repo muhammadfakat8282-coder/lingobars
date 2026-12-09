@@ -2,6 +2,7 @@ import type { Course, L } from '../types'
 import { A1_MORE } from './en_a1b'
 import { A2 } from './en_a2'
 import { B1 } from './en_b1'
+import { B2, READING_B2 } from './en_b2'
 import { READING } from './en_read'
 
 const l = (tg: string, ru: string): L => ({ tg, ru })
@@ -388,10 +389,14 @@ export const EN: Course = {
     ...A1_MORE,
     ...A2,
     ...B1,
+    ...B2,
   ],
 }
 
 // Each unit ends with its optional reading lesson.
-for (const u of EN.units) if (READING[u.id]) u.lessons = [...u.lessons, READING[u.id]]
+for (const u of EN.units) {
+  const r = READING[u.id] ?? READING_B2[u.id]
+  if (r) u.lessons = [...u.lessons, r]
+}
 
 export const ALL_LESSONS = EN.units.flatMap((u) => u.lessons)
