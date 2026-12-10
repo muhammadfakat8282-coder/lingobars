@@ -2188,6 +2188,7 @@ export const PY: Record<string, string> = {
   '面包': 'miàn bāo',
   '面对': 'miàn duì',
   '面条': 'miàn tiáo',
+  '面条儿': 'miàn tiáo r',
   '面试': 'miàn shì',
   '鞋': 'xié',
   '鞭炮': 'biān pào',
