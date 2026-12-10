@@ -482,3 +482,47 @@ button.flag:hover { background: var(--line) }
 .tile.used .zh rt { color: transparent }
 .card-new .en .zh, .en-big .zh { font-size: 1.25em }
 .fill-line .zh { font-size: 1.15em }
+
+/* HSK practice test */
+.exam-hub { padding-bottom: 30px }
+.exam-hub .back { width: auto; margin-bottom: 10px; padding-inline: 4px }
+.exam-levels { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px }
+.exam-lv { display: flex; flex-direction: column; gap: 6px; padding: 16px 18px; border: 2px solid var(--line); border-radius: 20px; background: var(--card) }
+.exam-lv header { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap }
+.exam-lv header > b { font-size: 22px; color: var(--teal-d) }
+.exam-lv .best { font-size: 14px; color: var(--soft) }
+.exam-lv.passed { border-color: color-mix(in srgb, var(--teal) 55%, var(--line)) }
+.exam-lv.passed .best b { color: var(--teal) }
+.exam-lv p { margin: 0 }
+.exam-lv .secs { font-weight: 700 }
+.exam-lv .meta { font-size: 14px; color: var(--soft) }
+.exam-lv .btn { margin-top: 6px }
+.warn { margin: 0; font-size: 14px; color: var(--apricot) }
+.clock { font-weight: 800; font-size: 18px; font-variant-numeric: tabular-nums; color: var(--violet); min-width: 52px; text-align: end }
+.clock.low { color: var(--rose); animation: hit 1s infinite }
+.exam-sec { max-width: 760px; margin: 0 auto; width: 100%; padding: 0 16px; font-size: 14px; color: var(--soft) }
+.exam-sec b { color: var(--teal-d) }
+.lesson.exam .lx-foot-in .skip { width: auto; margin-inline-end: auto }
+.exam-res { justify-content: flex-start; padding-top: 32px }
+.exam-res h1 { margin: 0 }
+.exam-res .muted { margin: 0; color: var(--soft); max-width: 520px }
+.ex-total { margin: 0; font-size: 20px; color: var(--soft) }
+.ex-total b { font-size: 44px; color: var(--ink) }
+.ex-secs { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 520px }
+.ex-secrow { display: grid; grid-template-columns: 130px 1fr 40px 44px; gap: 10px; align-items: center; text-align: start; font-size: 15px }
+.ex-secrow .bar { height: 14px; border-radius: 8px; background: var(--line); overflow: hidden }
+.ex-secrow .bar i { display: block; height: 100%; background: var(--teal); border-radius: 8px }
+.ex-secrow small { color: var(--soft) }
+.xp-line { display: flex; align-items: center; gap: 6px; margin: 0; font-weight: 800; color: var(--apricot) }
+.ex-mist { width: 100%; max-width: 560px; text-align: start }
+.ex-mist h3 { margin: 8px 0 }
+.ex-mist ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px }
+.ex-mist li { display: flex; flex-direction: column; gap: 4px; padding: 10px 14px; border: 2px solid var(--line); border-radius: 14px }
+.ex-mist li small { color: var(--soft); font-size: 12px }
+.ex-mist li .q { font-size: 17px }
+.ex-mist li .a { color: var(--teal-d); font-weight: 700 }
+.ex-mist li em { font-style: normal; font-size: 13px; color: var(--apricot) }
+.ex-btns { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; width: 100%; max-width: 520px; padding-bottom: 24px }
+.ex-btns .btn { flex: 1; min-width: 180px }
+.ex-banner { border-color: color-mix(in srgb, var(--teal) 35%, var(--line)); background: color-mix(in srgb, var(--teal) 9%, var(--bg)); color: var(--teal) }
+.ex-banner em { background: var(--teal) }

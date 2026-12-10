@@ -1,13 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Lesson as LessonT } from './types'
 import { t } from './i18n'
-import { finishLesson, finishReview, getState, useStore } from './store'
+import { finishExam, finishLesson, finishReview, getState, useStore } from './store'
 import { makeReview, pickWords } from './review'
 import { markActive } from './reminder'
 import { Words } from './screens/Words'
 import { Lesson, type Outcome } from './screens/Lesson'
 import { Onboarding, Path, Profile, Results, TopStats } from './screens/Screens'
 import { Talk } from './screens/Cloud'
+import { ExamHub, ExamResult, ExamRun } from './screens/Exam'
+import { makeExam, scoreExam, type Answer, type Exam } from './exam'
 import { Stories, StoryReader } from './screens/Stories'
 import type { Story } from './course/stories'
 import './cloud'
@@ -22,6 +24,10 @@ export default function App() {
   const [run, setRun] = useState(0)
   const [outcome, setOutcome] = useState<Outcome | null>(null)
   const [story, setStory] = useState<Story | null>(null)
+  // HSK practice tests (Chinese course): the level list, a running test, its result.
+  const [hub, setHub] = useState(false)
+  const [exam, setExam] = useState<Exam | null>(null)
+  const [examEnd, setExamEnd] = useState<{ answers: (Answer | undefined)[]; timeUp: boolean; xp: number } | null>(null)
   // During a review: which word each exercise tests, and how each word went (first answer counts).
   const review = useRef<{ keys: (string | null)[]; results: Record<string, boolean> } | null>(null)
 
@@ -47,6 +53,34 @@ export default function App() {
 
   if (outcome)
     return <Results o={outcome} lang={lang} onNext={() => (setOutcome(null), setLesson(null), setStory(null))} />
+
+  if (exam && examEnd)
+    return (
+      <ExamResult
+        exam={exam}
+        lang={lang}
+        {...examEnd}
+        onRetry={() => (setExamEnd(null), setExam(makeExam(exam.level)))}
+        onBack={() => (setExamEnd(null), setExam(null))}
+      />
+    )
+
+  if (exam)
+    return (
+      <ExamRun
+        key={exam.items.map((i) => i.ex.k).join() + exam.level + run}
+        exam={exam}
+        lang={lang}
+        onExit={() => setExam(null)}
+        onDone={(answers, timeUp) => {
+          const sc = scoreExam(exam, answers)
+          const xp = 10 + (sc.pass ? 10 : 0)
+          finishExam(exam.level, sc.total, xp)
+          markActive()
+          setExamEnd({ answers, timeUp, xp })
+        }}
+      />
+    )
 
   if (story)
     return (
@@ -102,7 +136,7 @@ export default function App() {
           Lingo<span>bars</span>
         </div>
         {TABS.map(([id, I, k]) => (
-          <button key={id} aria-current={view === id ? 'page' : undefined} onClick={() => setTab(id)}>
+          <button key={id} aria-current={view === id ? 'page' : undefined} onClick={() => (setTab(id), setHub(false))}>
             <I size={26} />
             <span>{t(lang, k)}</span>
           </button>
@@ -113,7 +147,7 @@ export default function App() {
           <TopStats />
         </header>
         <main className="content">
-          {view === 'learn' && <Path onStart={startLesson} onReview={startReview} />}
+          {view === 'learn' && (hub && s.course === 'zh' ? <ExamHub onStart={(lv) => (setRun((r) => r + 1), setExam(makeExam(lv)))} onBack={() => setHub(false)} /> : <Path onStart={startLesson} onReview={startReview} onExam={() => setHub(true)} />)}
           {view === 'words' && <Words onPractice={startReview} onStart={startLesson} />}
           {view === 'stories' && <Stories onOpen={setStory} />}
           {view === 'talk' && <Talk onAccount={() => setTab('me')} />}

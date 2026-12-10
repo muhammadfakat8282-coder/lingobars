@@ -10,8 +10,8 @@ export type Ex =
   | { k: 'new'; en: string; tr: L; pic?: string; ex?: [string, L] }
   /** A grammar explanation in the learner's own language. */
   | { k: 'tip'; title: L; body: L; examples?: [string, L][] }
-  /** Hear/see English, choose the meaning. */
-  | { k: 'choose'; en: string; opts: L[]; ans: number }
+  /** Hear/see English, choose the meaning. `hide`: audio only (exam listening). */
+  | { k: 'choose'; en: string; opts: L[]; ans: number; hide?: true }
   /** See the meaning, choose the English. */
   | { k: 'pick'; q: L; opts: string[]; ans: number }
   /** Translate into English with a word bank. */
@@ -25,7 +25,7 @@ export type Ex =
   /** Fill the gap (grammar). */
   | { k: 'fill'; before: string; after: string; opts: string[]; ans: number; tr: L }
   /** Someone speaks to you: choose the fitting reply (a conversation step). */
-  | { k: 'reply'; say: string; tr: L; opts: string[]; ans: number }
+  | { k: 'reply'; say: string; tr: L; opts: string[]; ans: number; hide?: true }
   /** Read a short text (or dialogue), then answer questions about it. */
   | { k: 'read'; title: string; text: string; tr: L; qs: { q: string; qtr: L; opts: string[]; ans: number }[] }
 

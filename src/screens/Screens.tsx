@@ -79,7 +79,7 @@ export function TopStats() {
   )
 }
 
-export function Path({ onStart, onReview }: { onStart: (l: Lesson) => void; onReview: () => void }) {
+export function Path({ onStart, onReview, onExam }: { onStart: (l: Lesson) => void; onReview: () => void; onExam: () => void }) {
   const s = useStore()
   const lang = s.ui!
   const [open, setOpen] = useState<string | null>(null)
@@ -96,6 +96,13 @@ export function Path({ onStart, onReview }: { onStart: (l: Lesson) => void; onRe
           <span>
             <b>{due}</b> {nWords(lang, due)} {t(lang, 'reviewBanner')}
           </span>
+          <em>{t(lang, 'go')}</em>
+        </button>
+      )}
+      {s.course === 'zh' && s.done[LESSONS.zh[0].id] && (
+        <button className="rv-banner ex-banner" onClick={onExam}>
+          <Star size={30} />
+          <span>{t(lang, 'examBanner')}</span>
           <em>{t(lang, 'go')}</em>
         </button>
       )}

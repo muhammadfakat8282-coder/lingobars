@@ -161,13 +161,19 @@ export function Choose({ ex, lang, locked, setCheck }: ExProps<'choose'>) {
   }, [sel, ex, lang, setCheck])
   return (
     <div>
-      <h2 className="ex-h">{t(lang, 'chooseMeaning')}</h2>
-      <Bubble>
-        <span className="en-big">
-          <Tx s={ex.en} />
-        </span>{' '}
-        <SayBtn text={ex.en} />
-      </Bubble>
+      <h2 className="ex-h">{t(lang, ex.hide ? 'hearMeaning' : 'chooseMeaning')}</h2>
+      {ex.hide && !locked ? (
+        <div className="listen-box">
+          <SayBtn text={ex.en} big />
+        </div>
+      ) : (
+        <Bubble>
+          <span className="en-big">
+            <Tx s={ex.en} />
+          </span>{' '}
+          <SayBtn text={ex.en} />
+        </Bubble>
+      )}
       <Options opts={ex.opts.map((o) => tr(lang, o))} sel={sel} setSel={setSel} locked={locked} ans={ex.ans} />
     </div>
   )
@@ -183,13 +189,19 @@ export function Reply({ ex, lang, locked, setCheck }: ExProps<'reply'>) {
   return (
     <div>
       <h2 className="ex-h">{t(lang, 'reply')}</h2>
-      <Bubble>
-        <span className="en-big">
-          <Tx s={ex.say} />
-        </span>{' '}
-        <SayBtn text={ex.say} />
-        {locked && <span className="rp-tr">{tr(lang, ex.tr)}</span>}
-      </Bubble>
+      {ex.hide && !locked ? (
+        <div className="listen-box">
+          <SayBtn text={ex.say} big />
+        </div>
+      ) : (
+        <Bubble>
+          <span className="en-big">
+            <Tx s={ex.say} />
+          </span>{' '}
+          <SayBtn text={ex.say} />
+          {locked && <span className="rp-tr">{tr(lang, ex.tr)}</span>}
+        </Bubble>
+      )}
       <Options opts={ex.opts} sel={sel} setSel={setSel} locked={locked} ans={ex.ans} en />
     </div>
   )

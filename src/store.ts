@@ -20,12 +20,14 @@ export type State = {
   course: CourseId
   /** Show pinyin over Chinese characters. */
   py: boolean
+  /** HSK practice tests: best score by level. */
+  exams: Record<string, number>
 }
 
 export type Card = { b: number; due: number }
 
 const KEY = 'lingobars:v1'
-const fresh: State = { ui: null, goal: 10, xp: 0, done: {}, words: [], streak: 0, best: 0, lastDay: '', todayXp: 0, todayDay: '', srs: {}, remind: { on: false, time: '19:00' }, course: 'en', py: true }
+const fresh: State = { ui: null, goal: 10, xp: 0, done: {}, words: [], streak: 0, best: 0, lastDay: '', todayXp: 0, todayDay: '', srs: {}, remind: { on: false, time: '19:00' }, course: 'en', py: true, exams: {} }
 
 export const dayKey = (d = new Date()) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`
 const yesterday = () => dayKey(new Date(Date.now() - 864e5))
@@ -107,6 +109,10 @@ export const finishReview = (xp: number, results: Record<string, boolean>) =>
     }
     return { ...credit(s, xp), srs }
   })
+
+/** A finished practice test: XP, and the best score of its level. */
+export const finishExam = (level: number, score: number, xp: number) =>
+  set((s) => ({ ...credit(s, xp), exams: { ...s.exams, [level]: Math.max(s.exams?.[level] ?? 0, score) } }))
 
 /** Words learnt before reviews existed have no card yet: treat them as due. */
 export const cardOf = (s: State, w: string): Card => s.srs[w] ?? { b: 1, due: 0 }
