@@ -1,5 +1,7 @@
 import type { Ex, L, Lesson } from '../types'
 import { TOPICS_2 } from './topics_b'
+import { TOPICS_3 } from './topics_c'
+import { TOPICS_4 } from './topics_d'
 
 /** A word of a vocabulary topic, with an example sentence that shows it in use. */
 export type TWord = { en: string; pic: string; tr: L; ex: string; exTr: L }
@@ -345,7 +347,7 @@ const TOPICS_1: Topic[] = [
 ]
 
 /** Every topic, batch by batch, easiest first. */
-export const TOPICS: Topic[] = [...TOPICS_1, ...TOPICS_2]
+export const TOPICS: Topic[] = [...TOPICS_1, ...TOPICS_2, ...TOPICS_3, ...TOPICS_4]
 
 // ---- Lessons built from the word lists ----
 
