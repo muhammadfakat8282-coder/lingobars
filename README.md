@@ -75,7 +75,8 @@ Every unit also ends with an optional **reading lesson**: a short text or dialog
 - Batch 3 (384 words): the doctor and treatment, work and career, shopping and services, character and personality, airport and hotel, university (B1); business and the economy, law and crime, politics and society, science, healthy lifestyle, complex feelings, culture and the arts, relationships, city life, digital life (B2).
 - Batch 4 (240 words, C1): thinking and argument, leadership and management, climate and sustainability, the press and influence, psychology and the mind, the state and international relations, finance, innovation and new technology, finer character traits, speech and communication.
 - Batch 5 (184 words, A1): the gaps found by comparing the course with the CEFR-J word list: numbers and small words, games and fun, people, everyday actions, things at home, snacks and animals, colours and describing, class talk, transport and buildings.
-- In all: 1,288 topic words (A1 328, A2 240, B1 240, B2 240, C1 240).
+- Batch 6 (504 words, A2): the A2 gaps: words for learning a language, generations and people, more jobs, the body and personal care, home, cooking, sport and free time, the arts, nature, roads and directions, feelings, character, two sets of key verbs, general ideas, work and organisations, materials, jewellery and clothes, gadgets, linking words, pronouns and time, the state and society, measures, mixed words.
+- In all: 1,792 topic words (A1 328, A2 744, B1 240, B2 240, C1 240).
 
 Word coverage is checked against the [CEFR-J Wordlist](http://www.cefr-j.org/) (ver. 1.5, Tono Laboratory, Tokyo University of Foreign Studies) and the Octanove Vocabulary Profile C1/C2 (CC BY-SA 4.0), via [Open Language Profiles](https://github.com/openlanguageprofiles/olp-en-cefrj). The lists are used only to find missing words; the app's words, translations and examples are our own.
 
