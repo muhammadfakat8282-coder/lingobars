@@ -26,6 +26,8 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
+        // The whole course (English and Chinese HSK 1–4) ships in the main bundle; keep it precached for offline use.
+        maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,
         importScripts: ['push-sw.js'],
         runtimeCaching: [
           {
