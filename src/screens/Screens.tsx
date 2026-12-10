@@ -130,7 +130,7 @@ export function Results({ o, lang, onNext }: { o: Outcome; lang: UiLang; onNext:
         ))}
       </div>
       <Mascot mood="happy" size={170} className="hop" />
-      <h1>{t(lang, 'lessonDone')}</h1>
+      <h1>{t(lang, o.story ? 'storyDone' : 'lessonDone')}</h1>
       <div className="cards">
         <div className="sc apricot">
           <small>XP</small>

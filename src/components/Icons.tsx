@@ -56,6 +56,12 @@ export const Cards = svg(
     <path d="M8 7.5V5.8a2.3 2.3 0 0 1 2.3-2.3h7.9a2.3 2.3 0 0 1 2.3 2.3v8.9a2.3 2.3 0 0 1-2.3 2.3H16" />
   </g>,
 )
+export const Scroll = svg(
+  <g fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round" strokeLinecap="round">
+    <path d="M6.5 4.5h11a2 2 0 0 1 2 2v11.5a2 2 0 0 1-2 2h-11a2 2 0 0 1-2-2V6.5a2 2 0 0 1 2-2z" />
+    <path d="M8.5 9h7M8.5 12.5h7M8.5 16h4" />
+  </g>,
+)
 export const Chat = svg(
   <path d="M4 5.5h16v10H10l-4.5 4v-4H4z" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round" />,
 )

@@ -10,7 +10,7 @@ const HEARTS = 5
 const PASSIVE = new Set<Ex['k']>(['new', 'tip'])
 const SELF_DONE = new Set<Ex['k']>(['match', 'speak'])
 
-export type Outcome = { xp: number; accuracy: number; seconds: number; words: string[] }
+export type Outcome = { xp: number; accuracy: number; seconds: number; words: string[]; story?: true }
 
 type Item = { uid: number; src: number; ex: Ex }
 

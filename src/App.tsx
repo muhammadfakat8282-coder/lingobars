@@ -8,10 +8,12 @@ import { Words } from './screens/Words'
 import { Lesson, type Outcome } from './screens/Lesson'
 import { Onboarding, Path, Profile, Results, TopStats } from './screens/Screens'
 import { Talk } from './screens/Cloud'
+import { Stories, StoryReader } from './screens/Stories'
+import type { Story } from './course/stories'
 import './cloud'
-import { Book, Cards, Chat, User } from './components/Icons'
+import { Book, Cards, Chat, Scroll, User } from './components/Icons'
 
-type Tab = 'learn' | 'words' | 'talk' | 'me'
+type Tab = 'learn' | 'words' | 'stories' | 'talk' | 'me'
 
 export default function App() {
   const s = useStore()
@@ -19,6 +21,7 @@ export default function App() {
   const [lesson, setLesson] = useState<LessonT | null>(null)
   const [run, setRun] = useState(0)
   const [outcome, setOutcome] = useState<Outcome | null>(null)
+  const [story, setStory] = useState<Story | null>(null)
   // During a review: which word each exercise tests, and how each word went (first answer counts).
   const review = useRef<{ keys: (string | null)[]; results: Record<string, boolean> } | null>(null)
 
@@ -43,7 +46,22 @@ export default function App() {
   const lang = s.ui
 
   if (outcome)
-    return <Results o={outcome} lang={lang} onNext={() => (setOutcome(null), setLesson(null))} />
+    return <Results o={outcome} lang={lang} onNext={() => (setOutcome(null), setLesson(null), setStory(null))} />
+
+  if (story)
+    return (
+      <StoryReader
+        key={story.id}
+        story={story}
+        lang={lang}
+        onExit={() => setStory(null)}
+        onDone={(o) => {
+          finishLesson(story.id, o.xp, o.words)
+          markActive()
+          setOutcome(o)
+        }}
+      />
+    )
 
   if (lesson)
     return (
@@ -66,9 +84,10 @@ export default function App() {
       />
     )
 
-  const TABS: [Tab, typeof Book, 'tabLearn' | 'tabWords' | 'tabTalk' | 'tabMe'][] = [
+  const TABS: [Tab, typeof Book, 'tabLearn' | 'tabWords' | 'tabStories' | 'tabTalk' | 'tabMe'][] = [
     ['learn', Book, 'tabLearn'],
     ['words', Cards, 'tabWords'],
+    ['stories', Scroll, 'tabStories'],
     ['talk', Chat, 'tabTalk'],
     ['me', User, 'tabMe'],
   ]
@@ -92,6 +111,7 @@ export default function App() {
         <main className="content">
           {tab === 'learn' && <Path onStart={startLesson} onReview={startReview} />}
           {tab === 'words' && <Words onPractice={startReview} onStart={startLesson} />}
+          {tab === 'stories' && <Stories onOpen={setStory} />}
           {tab === 'talk' && <Talk onAccount={() => setTab('me')} />}
           {tab === 'me' && <Profile />}
         </main>

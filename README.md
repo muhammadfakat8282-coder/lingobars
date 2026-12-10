@@ -90,6 +90,10 @@ Word coverage is checked against the [CEFR-J Wordlist](http://www.cefr-j.org/) (
 31. Discussion and negotiation: strong and soft opinions, conceding (*Admittedly…*), making and turning down offers.
 32. Professional English: business emails, describing graphs and trends, IELTS-style speaking.
 
+## Stories
+
+The Stories tab (Ҳикояҳо) has 10 short illustrated stories (A1: 4, A2: 3, B1: 3), told by Bars. Lines appear one at a time with audio; the Tajik or Russian translation sits under each line and can be hidden; tap a line to hear it again. Questions in the story must be answered before going on. A story gives 10 XP, plus 5 when every question is right the first time. Stories live in `src/course/stories.ts`.
+
 ## Daily reminder
 
 Profile → *Daily reminder*: the learner picks a time; if they have not practised by then, a push notification comes (Web Push, no third-party service).
