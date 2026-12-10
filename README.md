@@ -92,10 +92,11 @@ Word coverage is checked against the [CEFR-J Wordlist](http://www.cefr-j.org/) (
 
 ## Chinese course
 
-The second course: Mandarin Chinese, HSK 1 (next: HSK 2), for Tajik and Russian speakers. The learner picks a course at the start and can switch any time from the flag at the top; each course keeps its own progress (lesson ids start with `zu`, word keys are characters).
+The second course: Mandarin Chinese, HSK 1 and HSK 2 (next: HSK 3), for Tajik and Russian speakers. The learner picks a course at the start and can switch any time from the flag at the top; each course keeps its own progress (lesson ids start with `zu`, word keys are characters).
 
-- 12 units, 46 lessons, about 320 new words and phrases: greetings and tones, numbers and family, this and that, food and shopping, time and dates, places, study and work, the day, people and home, travel, feelings and free time.
-- The words follow the HSK 1 list of the revised HSK 3.0 syllabus (2025, about 300 words): 293 of its 294 words are taught (面条儿 is taught as 面条). The list comes from [Complete HSK Vocabulary](https://github.com/drkameleon/complete-hsk-vocabulary) (MIT) and is used only to find missing words.
+- 21 units, 70 lessons, about 520 new words and phrases. HSK 1 (units 1–12): greetings and tones, numbers and family, this and that, food and shopping, time and dates, places, study and work, the day, people and home, travel, feelings and free time. HSK 2 (units 13–21): family and body, colours and things, café and comparing, the city and directions, coming and going, sport and hobbies, school and exams, time and weather, reasons and linking words.
+- HSK 2 grammar notes include 比, 还是, 得, 过, 着, 已经…了, 快要…了, 因为…所以, 虽然…但是, 从…到, 帮/帮忙 and 的/得/地.
+- The words follow the HSK 1 and HSK 2 lists of the revised HSK 3.0 syllabus (2025): all of HSK 1 is covered (面条儿 is taught as 面条), and 196 of the 197 HSK 2 words (游 is taught inside 游泳). The list comes from [Complete HSK Vocabulary](https://github.com/drkameleon/complete-hsk-vocabulary) (MIT) and is used only to find missing words.
 - Pinyin is shown over every character (it can be hidden in the profile); the textbook tone changes of 一 and 不 are applied.
 - Chinese voice for listening and the zh-CN recogniser for speaking. Speaking is scored character by character; the right syllable with the wrong tone counts as "almost", with a tone tip.
 - Grammar notes compare Chinese with Tajik and Russian (measure words like «нафар» and «дона», the reversed 的 «изофа», time before the verb).
