@@ -6,6 +6,7 @@ Learn English with Bars the snow leopard. Interface in Tajik and Russian; Chines
 
 - Course: English A1, 2 units, 7 lessons (greetings, introductions, *to be*, countries, numbers, family, *have/has*)
 - Exercises: new word cards, grammar tips in the learner's language, meaning choice, English choice, sentence building, listening, fill the gap, matching, speaking (speech recognition)
+- **Pronunciation check, word by word**: each word of the sentence turns green (understood), orange (it sounded like another word; that word is shown) or red (not heard). The learner sees a score and one tip on the sound Tajik and Russian speakers most often get wrong in that word (th, w, ng, h, long ee, word endings, r), and can tap any word to hear it slowly. Contractions, numbers, hyphens and words that sound alike (to/two/too, there/their…) are not counted as mistakes. The words appear live while speaking.
 - Mistakes come back at the end of the lesson; 5 hearts per lesson
 - XP, daily goal, streak, profile; interface language switch (Тоҷикӣ / Русский)
 - Installable PWA, works offline
@@ -91,6 +92,6 @@ No secrets: the function creates its VAPID key pair on first use and keeps it in
 1. More A1–A2 content, review mode with spaced repetition
 2. Accounts and cloud sync
 3. AI conversation partner (Bars) that explains mistakes in Tajik/Russian
-4. Pronunciation scoring per sound
+4. Pronunciation scoring per sound from the audio itself (today: per word, from speech recognition)
 5. Android/iOS store apps
 6. Chinese course

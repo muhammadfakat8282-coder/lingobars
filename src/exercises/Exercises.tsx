@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Ex, L, Result, UiLang } from '../types'
 import { t, tr } from '../i18n'
-import { canListen, listen, say, sfx, speechScore, words } from '../speech'
+import { assess, canListen, listen, say, sfx, tipFor, words, type Assessment } from '../speech'
 import { Mic, Snail, Speaker } from '../components/Icons'
 import { Mascot } from '../components/Mascot'
 
@@ -326,7 +326,8 @@ export function Match({ ex, lang, finish }: ExProps<'match'>) {
 
 export function Speak({ ex, lang, locked, setCheck, finish }: ExProps<'speak'>) {
   const [state, setState] = useState<'idle' | 'rec' | 'retry'>('idle')
-  const [heard, setHeard] = useState('')
+  const [live, setLive] = useState('')
+  const [res, setRes] = useState<Assessment | null>(null)
   const tries = useRef(0)
   const rec = useRef<{ stop: () => void } | null>(null)
   useEffect(() => say(ex.en), [ex.en])
@@ -334,15 +335,19 @@ export function Speak({ ex, lang, locked, setCheck, finish }: ExProps<'speak'>) 
   const go = async () => {
     if (state === 'rec') return rec.current?.stop()
     setState('rec')
-    const r = listen()
+    setLive('')
+    const r = listen(setLive)
     rec.current = r
     try {
       const alts = await r.done
-      const best = alts.reduce((m, h) => (speechScore(ex.en, h) > speechScore(ex.en, m) ? h : m), alts[0] || '')
-      setHeard(best)
-      const score = speechScore(ex.en, best)
+      setLive('')
+      if (!alts.length) return setState(res ? 'retry' : 'idle')
+      const a = assess(ex.en, alts)
+      setRes(a)
+      setState('idle')
       tries.current++
-      if (score >= 0.75) {
+      const misses = a.words.filter((w) => w.state === 'miss').length
+      if (a.score >= 0.75 && misses <= (a.words.length >= 6 ? 1 : 0)) {
         setCheck(() => ({ ok: true }))
         finish({ ok: true })
       } else if (tries.current >= 3) {
@@ -353,14 +358,25 @@ export function Speak({ ex, lang, locked, setCheck, finish }: ExProps<'speak'>) 
         sfx.bad()
       }
     } catch {
+      setLive('')
       setState('idle')
     }
   }
+  const weak = res?.words.find((w) => w.state !== 'ok')
+  const pct = res ? Math.round(res.score * 100) : 0
   return (
     <div>
       <h2 className="ex-h">{t(lang, 'speak')}</h2>
       <Bubble>
-        <span className="en-big">{ex.en}</span> <SayBtn text={ex.en} />
+        <span className="en-big sw-row">
+          {(res?.words ?? ex.en.split(/\s+/).map((text) => ({ text, state: '' as const, said: undefined }))).map((w, i) => (
+            <button key={i} className={`sw ${w.state}`} onClick={() => say(w.text.replace(/[^A-Za-z0-9'’ -]/g, ''), true)}>
+              {w.text}
+              {w.said && <small>{w.said}</small>}
+            </button>
+          ))}
+        </span>{' '}
+        <SayBtn text={ex.en} />
         <span className="sub">{tr(lang, ex.tr)}</span>
       </Bubble>
       {canListen ? (
@@ -369,11 +385,28 @@ export function Speak({ ex, lang, locked, setCheck, finish }: ExProps<'speak'>) 
             <Mic size={30} />
             {state === 'rec' ? t(lang, 'listening') : t(lang, 'tapToSpeak')}
           </button>
-          {heard && !locked && (
-            <p className="heard">
-              {t(lang, 'heard')} <i>“{heard}”</i>
-              {state === 'retry' && <b>{t(lang, 'tryAgain')}</b>}
-            </p>
+          {state === 'rec' && live && <p className="heard live">“{live}”</p>}
+          {res && state !== 'rec' && (
+            <div className="pron">
+              <div className="pron-top">
+                <b className={pct >= 90 ? 'great' : pct >= 75 ? 'good' : 'low'}>
+                  {t(lang, pct >= 90 ? 'pronGreat' : pct >= 75 ? 'pronGood' : 'pronAlmost')}
+                </b>
+                <span>{pct}%</span>
+              </div>
+              <div className="pron-bar">
+                <i style={{ width: `${pct}%` }} />
+              </div>
+              {weak && (
+                <p className="pron-tip">
+                  <button className="sw-tip" onClick={() => say(weak.text.replace(/[^A-Za-z0-9'’ -]/g, ''), true)}>
+                    <Speaker size={16} /> {weak.text.replace(/[^A-Za-z0-9'’ -]/g, '')}
+                  </button>{' '}
+                  {t(lang, tipFor(weak.text))}
+                </p>
+              )}
+              {!locked && <p className="pron-hint">{t(lang, state === 'retry' ? 'tryAgain' : 'tapWord')}</p>}
+            </div>
           )}
         </>
       ) : (
