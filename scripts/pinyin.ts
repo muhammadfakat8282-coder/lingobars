@@ -12,7 +12,7 @@ const hanOf = (s: string) => [...s].filter((c) => HAN.test(c)).join('')
 
 // Textbook readings where the converter differs: neutral tones, 儿 endings and a few words.
 const FIX: Record<string, string> = {
-  是: 'shì', 间: 'jiān', 一会儿: 'yī huì r', 有意思: 'yǒu yì si', 没意思: 'méi yì si', 小时候: 'xiǎo shí hou', 事情: 'shì qing', 不好意思: 'bù hǎo yì si', 告诉: 'gào su', 记得: 'jì de', 这么: 'zhè me', 那么: 'nà me', 为什么: 'wèi shén me', 还是: 'hái shi', 帮忙: 'bāng máng', 啊: 'a',
+  是: 'shì', 上: 'shàng', 更: 'gèng', 差: 'chà', 为: 'wèi', 干: 'gàn', 种: 'zhǒng', 中: 'zhōng', 要: 'yào', 少: 'shǎo', 发: 'fā', 刻: 'kè', 便: 'biàn', 间: 'jiān', 一会儿: 'yī huì r', 有意思: 'yǒu yì si', 没意思: 'méi yì si', 小时候: 'xiǎo shí hou', 事情: 'shì qing', 不好意思: 'bù hǎo yì si', 告诉: 'gào su', 记得: 'jì de', 这么: 'zhè me', 那么: 'nà me', 为什么: 'wèi shén me', 还是: 'hái shi', 帮忙: 'bāng máng', 啊: 'a',
   名字: 'míng zi', 客气: 'kè qi', 不客气: 'bù kè qi', 关系: 'guān xi', 没关系: 'méi guān xi', 对不起: 'duì bu qǐ',
   学生: 'xué sheng', 东西: 'dōng xi', 衣服: 'yī fu', 朋友: 'péng you', 喜欢: 'xǐ huan', 认识: 'rèn shi',
   时候: 'shí hou', 漂亮: 'piào liang', 先生: 'xiān sheng', 意思: 'yì si', 便宜: 'pián yi', 休息: 'xiū xi',
