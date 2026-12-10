@@ -7,6 +7,7 @@ import { TOPICS_6 } from './topics_f'
 import { TOPICS_7 } from './topics_g'
 import { TOPICS_8 } from './topics_h'
 import { TOPICS_9 } from './topics_i'
+import { TOPICS_10 } from './topics_j'
 
 /** A word of a vocabulary topic, with an example sentence that shows it in use. */
 export type TWord = { en: string; pic: string; tr: L; ex: string; exTr: L }
@@ -352,7 +353,7 @@ const TOPICS_1: Topic[] = [
 ]
 
 /** Every topic, batch by batch, easiest first. */
-export const TOPICS: Topic[] = [...TOPICS_1, ...TOPICS_2, ...TOPICS_3, ...TOPICS_4, ...TOPICS_5, ...TOPICS_6, ...TOPICS_7, ...TOPICS_8, ...TOPICS_9]
+export const TOPICS: Topic[] = [...TOPICS_1, ...TOPICS_2, ...TOPICS_3, ...TOPICS_4, ...TOPICS_5, ...TOPICS_6, ...TOPICS_7, ...TOPICS_8, ...TOPICS_9, ...TOPICS_10]
 
 // ---- Lessons built from the word lists ----
 
