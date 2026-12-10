@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { nWords, t, tr } from '../i18n'
 import { cardOf, MAX_BOX, useStore } from '../store'
 import { dueWords, learnt } from '../review'
-import { TOPICS, TOPIC_LESSONS } from '../course/topics'
+import { TOPICS, TOPIC_LESSONS, ZH_TOPICS, ZH_TOPIC_LESSONS } from '../course/topics'
 import type { Lesson } from '../types'
 import { say } from '../speech'
 import { Mascot } from '../components/Mascot'
@@ -22,6 +22,8 @@ export function Words({ onPractice, onStart }: { onPractice: () => void; onStart
   const [f, setF] = useState<Filter>('all')
   const all = useMemo(() => learnt(s), [s])
   const due = useMemo(() => dueWords(s).length, [s])
+  const topics = s.course === 'zh' ? ZH_TOPICS : TOPICS
+  const lessonsOf = s.course === 'zh' ? ZH_TOPIC_LESSONS : TOPIC_LESSONS
 
   const list = all.filter((w) => {
     const b = cardOf(s, w.key).b
@@ -56,14 +58,14 @@ export function Words({ onPractice, onStart }: { onPractice: () => void; onStart
         </div>
       </div>
 
-      {s.course === 'en' && <h2 className="w-h">{t(lang, 'topics')}</h2>}
-      {s.course === 'en' && <p className="w-sub">{t(lang, 'topicsTx')}</p>}
-      {s.course === 'en' && [...new Set(TOPICS.map((tp) => tp.level))].map((lv) => (
+      <h2 className="w-h">{t(lang, 'topics')}</h2>
+      <p className="w-sub">{t(lang, 'topicsTx')}</p>
+      {[...new Set(topics.map((tp) => tp.level))].map((lv) => (
         <section key={lv} className="tp-level">
           <h3>{lv}</h3>
           <div className="tp-grid">
-            {TOPICS.filter((tp) => tp.level === lv).map((tp) => {
-              const ls = TOPIC_LESSONS[tp.id]
+            {topics.filter((tp) => tp.level === lv).map((tp) => {
+              const ls = lessonsOf[tp.id]
               const done = ls.filter((x) => s.done[x.id]).length
               // The next new lesson; once all are done, any lesson again for practice.
               const next = () => ls.find((x) => !s.done[x.id]) ?? ls[Math.floor(Math.random() * ls.length)]

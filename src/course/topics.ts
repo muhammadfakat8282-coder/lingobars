@@ -11,6 +11,9 @@ import { TOPICS_10 } from './topics_j'
 import { TOPICS_11 } from './topics_k'
 import { TOPICS_12 } from './topics_l'
 import { TOPICS_13 } from './topics_m'
+import { ZH_TOPICS_1 } from './zh_topics_a'
+import { ZH_TOPICS_2 } from './zh_topics_b'
+import { ZH_TOPICS_3 } from './zh_topics_c'
 
 /** A word of a vocabulary topic, with an example sentence that shows it in use. */
 export type TWord = { en: string; pic: string; tr: L; ex: string; exTr: L }
@@ -357,6 +360,9 @@ const TOPICS_1: Topic[] = [
 
 /** Every topic, batch by batch, easiest first. */
 export const TOPICS: Topic[] = [...TOPICS_1, ...TOPICS_2, ...TOPICS_3, ...TOPICS_4, ...TOPICS_5, ...TOPICS_6, ...TOPICS_7, ...TOPICS_8, ...TOPICS_9, ...TOPICS_10, ...TOPICS_11, ...TOPICS_12, ...TOPICS_13]
+/** Chinese topics: words written in characters, sentences with a space between words. Easiest first. */
+const lvOrder = (t: Topic) => Number(t.level.slice(4, 5))
+export const ZH_TOPICS: Topic[] = [...ZH_TOPICS_1, ...ZH_TOPICS_2, ...ZH_TOPICS_3].sort((a, b) => lvOrder(a) - lvOrder(b))
 
 // ---- Lessons built from the word lists ----
 
@@ -368,7 +374,7 @@ const shuffle = <T,>(a: T[]) => {
   }
   return b
 }
-const plain = (s: string) => s.replace(/[.,!?…]/g, '').replace(/\s+/g, ' ').trim()
+const plain = (s: string) => s.replace(/[.,!?…，。！？、；：]/g, '').replace(/\s+/g, ' ').trim()
 const toks = (s: string) => plain(s).toLowerCase().split(' ')
 const sameTr = (a: L, b: L) => a.tg === b.tg || a.ru === b.ru
 
@@ -381,6 +387,8 @@ const others = (t: Topic, x: TWord, n = 2) => {
 
 /** Small words that could make another correct sentence: never used as extra tiles. */
 const GLUE = new Set('a an the is are am was were be very too to in on at of for with from and but or not my your his her our their its it i you he she we they me him us them this that these those there here do does did don\'t can please some'.split(' '))
+// Chinese: pronouns, particles and small words that fit almost any sentence.
+for (const g of '我 你 他 她 我们 你们 他们 的 了 吗 呢 吧 是 很 也 都 不 没 在 有 和 一 个 这 那 这儿 要 会 太 就 还 给'.split(' ')) GLUE.add(g)
 
 /** Tiles from the topic's other examples that are not in the answer. */
 const extras = (t: Topic, x: TWord, n = 3) => {
@@ -423,5 +431,8 @@ const makeLesson = (t: Topic, ws: TWord[], i: number): Lesson => {
 const chunks = <T,>(a: T[], n: number) => Array.from({ length: Math.ceil(a.length / n) }, (_, i) => a.slice(i * n, i * n + n))
 
 /** Each topic's lessons, built once per app start (options are shuffled). */
-export const TOPIC_LESSONS: Record<string, Lesson[]> = Object.fromEntries(TOPICS.map((t) => [t.id, chunks(t.words, PER_LESSON).map((ws, i) => makeLesson(t, ws, i))]))
+const lessonsOf = (ts: Topic[]): Record<string, Lesson[]> => Object.fromEntries(ts.map((t) => [t.id, chunks(t.words, PER_LESSON).map((ws, i) => makeLesson(t, ws, i))]))
+export const TOPIC_LESSONS = lessonsOf(TOPICS)
 export const ALL_TOPIC_LESSONS = Object.values(TOPIC_LESSONS).flat()
+export const ZH_TOPIC_LESSONS = lessonsOf(ZH_TOPICS)
+export const ALL_ZH_TOPIC_LESSONS = Object.values(ZH_TOPIC_LESSONS).flat()
