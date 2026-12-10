@@ -73,7 +73,8 @@ Every unit also ends with an optional **reading lesson**: a short text or dialog
 - Batch 1 (240 words): food, animals, time and months, clothes, nature and weather, everyday verbs, town and directions, school, jobs, feelings and character.
 - Batch 2 (240 words): home, body and health, travel, family and relationships, kitchen and cooking, sport and hobbies (A2); money and shopping, technology, the environment, media and communication (B1).
 - Batch 3 (384 words): the doctor and treatment, work and career, shopping and services, character and personality, airport and hotel, university (B1); business and the economy, law and crime, politics and society, science, healthy lifestyle, complex feelings, culture and the arts, relationships, city life, digital life (B2).
-- In all: 864 topic words (A1 144, A2 240, B1 240, B2 240).
+- Batch 4 (240 words, C1): thinking and argument, leadership and management, climate and sustainability, the press and influence, psychology and the mind, the state and international relations, finance, innovation and new technology, finer character traits, speech and communication.
+- In all: 1,104 topic words (A1 144, A2 240, B1 240, B2 240, C1 240).
 
 **C1 (done):** the last level of the English course.
 27. Style and emphasis: inversion (*Never have I…*, *Not only… but also*), cleft sentences (*What I need is…*, *It was… that*).
