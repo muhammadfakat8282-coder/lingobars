@@ -57,7 +57,7 @@ Built on the CEFR levels. The content is our own; no textbook is copied. At the 
 19. Opinions: *I think*, *agree*, *might/must/can't*, *too/enough*.
 20. Technology and work: *-ing* or *to*, phone and internet language, job interviews, reported speech.
 
-B1 and B2 units have five lessons each: lesson 4 corrects the mistakes Tajik and Russian speakers typically make with the unit's grammar, and lesson 5 is a **conversation** built on the *reply* exercise (someone speaks, you choose the natural, correct answer).
+B1, B2 and C1 units have five lessons each: lesson 4 corrects the mistakes Tajik and Russian speakers typically make with the unit's grammar, and lesson 5 is a **conversation** built on the *reply* exercise (someone speaks, you choose the natural, correct answer).
 
 Every unit also ends with an optional **reading lesson**: a short text or dialogue built from that unit's words and grammar, with listening, a translation on demand and comprehension questions. Reading lessons never block the path.
 
@@ -75,7 +75,13 @@ Every unit also ends with an optional **reading lesson**: a short text or dialog
 - Batch 3 (384 words): the doctor and treatment, work and career, shopping and services, character and personality, airport and hotel, university (B1); business and the economy, law and crime, politics and society, science, healthy lifestyle, complex feelings, culture and the arts, relationships, city life, digital life (B2).
 - In all: 864 topic words (A1 144, A2 240, B1 240, B2 240).
 
-**C1 (next).**
+**C1 (done):** the last level of the English course.
+27. Style and emphasis: inversion (*Never have I…*, *Not only… but also*), cleft sentences (*What I need is…*, *It was… that*).
+28. Advanced conditionals: mixed conditionals, *provided / unless / otherwise / in case*, *it's time*, *would rather*, *as if*.
+29. Natural English: three-part phrasal verbs (*come up with, put up with*), idioms, *make / do / take* collocations.
+30. Academic English: the impersonal passive (*is thought to*), hedging (*tend to, it seems*), academic linkers.
+31. Discussion and negotiation: strong and soft opinions, conceding (*Admittedly…*), making and turning down offers.
+32. Professional English: business emails, describing graphs and trends, IELTS-style speaking.
 
 ## Daily reminder
 
