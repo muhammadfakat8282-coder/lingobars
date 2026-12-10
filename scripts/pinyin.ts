@@ -19,7 +19,10 @@ const FIX: Record<string, string> = {
   个: 'gè', 的: 'de', 了: 'le', 吗: 'ma', 呢: 'ne', 吧: 'ba', 们: 'men', 都: 'dōu', 还: 'hái', 着: 'zhe',
   得: 'de', 地: 'dì', 长: 'cháng', 行: 'xíng', 觉: 'jiào', 好: 'hǎo', 那: 'nà', 哪: 'nǎ', 一: 'yī', 不: 'bù',
   好的: 'hǎo de', 睡觉: 'shuì jiào', 中国菜: 'zhōng guó cài', 太了: 'tài le', 塔吉克斯坦: 'tǎ jí kè sī tǎn',
-  塔吉克人: 'tǎ jí kè rén', 李明: 'lǐ míng', 阿里: 'ā lǐ', 号: 'hào', 两: 'liǎng', 晚上: 'wǎn shang', 谁: 'shéi',
+  塔吉克人: 'tǎ jí kè rén', 早上: 'zǎo shang', 那边: 'nà bian', 这边: 'zhè biān', 外边: 'wài bian', 这里: 'zhè lǐ',
+  那里: 'nà li', 哪里: 'nǎ lǐ', 觉得: 'jué de', 有点儿: 'yǒu diǎn r', 好玩儿: 'hǎo wán r', 喂: 'wéi', 只: 'zhǐ',
+  小朋友: 'xiǎo péng you', 男朋友: 'nán péng you', 女朋友: 'nǚ péng you', 包子: 'bāo zi', 饺子: 'jiǎo zi', 孩子: 'hái zi',
+  时间: 'shí jiān', 杜尚别: 'dù shàng bié', 王: 'wáng', 看见: 'kàn jiàn', 听见: 'tīng jiàn', 女士: 'nǚ shì', 李明: 'lǐ míng', 阿里: 'ā lǐ', 号: 'hào', 两: 'liǎng', 晚上: 'wǎn shang', 谁: 'shéi',
 }
 
 const strings: string[] = []

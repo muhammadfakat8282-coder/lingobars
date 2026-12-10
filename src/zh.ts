@@ -50,7 +50,7 @@ export const annotate = (s: string): Seg[] => {
     if (x.ch === '不' && x.py === 'bù' && next && toneOf(next.py!) === 4) x.py = 'bú'
     if (x.ch === '一' && x.py === 'yī' && next) {
       if (prev && '第十百千零'.includes(prev.ch)) return
-      if ('月号日年点零一二三四五六七八九十百千万'.includes(next.ch)) return
+      if ('月号日年点零一二三四五六七八九十'.includes(next.ch)) return
       x.py = toneOf(next.py!) === 4 ? 'yí' : 'yì'
     }
   })
