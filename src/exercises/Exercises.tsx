@@ -4,6 +4,9 @@ import { t, tr } from '../i18n'
 import { assess, canListen, listen, say, sfx, tipFor, words, type Assessment } from '../speech'
 import { Mic, Snail, Speaker } from '../components/Icons'
 import { Mascot } from '../components/Mascot'
+import { Tx } from '../components/Tx'
+import { getState } from '../store'
+import { isZh } from '../zh'
 
 export type ExProps<K extends Ex['k']> = {
   ex: Extract<Ex, { k: K }>
@@ -24,7 +27,10 @@ const shuffle = <T,>(a: T[]) => {
   }
   return b
 }
-const same = (a: string, b: string) => words(a).join(' ') === words(b).join(' ')
+/** Chinese is compared without the word spaces: tiles may split a sentence differently. */
+const same = (a: string, b: string) => (isZh(a) ? words(a).join('') === words(b).join('') : words(a).join(' ') === words(b).join(' '))
+/** A word to say on its own: drop punctuation, keep letters and characters. */
+const bareWord = (w: string) => w.replace(/[^A-Za-z0-9'’ \u3400-\u9fff-]/g, '')
 
 function SayBtn({ text, big }: { text: string; big?: boolean }) {
   return (
@@ -61,7 +67,7 @@ export function NewWord({ ex, lang }: ExProps<'new'>) {
       <div className="card-new">
         {ex.pic && <div className="pic">{ex.pic}</div>}
         <div className="en">
-          {ex.en} <SayBtn text={ex.en} />
+          <Tx s={ex.en} /> <SayBtn text={ex.en} />
         </div>
         <div className="trl">{tr(lang, ex.tr)}</div>
         {ex.ex && (
@@ -70,7 +76,9 @@ export function NewWord({ ex, lang }: ExProps<'new'>) {
               <Speaker size={18} />
             </button>
             <div>
-              <b>{ex.ex[0]}</b>
+              <b>
+                <Tx s={ex.ex[0]} />
+              </b>
               <span>{tr(lang, ex.ex[1])}</span>
             </div>
           </div>
@@ -100,7 +108,9 @@ export function Tip({ ex, lang }: ExProps<'tip'>) {
                   <Speaker size={18} />
                 </button>
                 <div>
-                  <b>{en}</b>
+                  <b>
+                    <Tx s={en} />
+                  </b>
                   <span>{tr(lang, m)}</span>
                 </div>
               </li>
@@ -136,7 +146,7 @@ function Options({ opts, sel, setSel, locked, ans, en }: { opts: string[]; sel: 
           }}
         >
           <kbd>{i + 1}</kbd>
-          {o}
+          {en ? <Tx s={o} /> : o}
         </button>
       ))}
     </div>
@@ -153,7 +163,10 @@ export function Choose({ ex, lang, locked, setCheck }: ExProps<'choose'>) {
     <div>
       <h2 className="ex-h">{t(lang, 'chooseMeaning')}</h2>
       <Bubble>
-        <span className="en-big">{ex.en}</span> <SayBtn text={ex.en} />
+        <span className="en-big">
+          <Tx s={ex.en} />
+        </span>{' '}
+        <SayBtn text={ex.en} />
       </Bubble>
       <Options opts={ex.opts.map((o) => tr(lang, o))} sel={sel} setSel={setSel} locked={locked} ans={ex.ans} />
     </div>
@@ -171,7 +184,10 @@ export function Reply({ ex, lang, locked, setCheck }: ExProps<'reply'>) {
     <div>
       <h2 className="ex-h">{t(lang, 'reply')}</h2>
       <Bubble>
-        <span className="en-big">{ex.say}</span> <SayBtn text={ex.say} />
+        <span className="en-big">
+          <Tx s={ex.say} />
+        </span>{' '}
+        <SayBtn text={ex.say} />
         {locked && <span className="rp-tr">{tr(lang, ex.tr)}</span>}
       </Bubble>
       <Options opts={ex.opts} sel={sel} setSel={setSel} locked={locked} ans={ex.ans} en />
@@ -186,7 +202,7 @@ export function Pick({ ex, lang, locked, setCheck }: ExProps<'pick'>) {
   }, [sel, ex, setCheck])
   return (
     <div>
-      <h2 className="ex-h">{t(lang, 'pickEnglish')}</h2>
+      <h2 className="ex-h">{t(lang, getState().course === 'zh' ? 'pickChinese' : 'pickEnglish')}</h2>
       <Bubble>
         <span className="native-big">{tr(lang, ex.q)}</span>
       </Bubble>
@@ -214,14 +230,14 @@ function Bank({ ans, extra, alt, locked, setCheck, speakTiles }: { ans: string; 
       <div className="answer-line">
         {picked.map((i, n) => (
           <button key={i} className="tile" disabled={locked} onClick={() => setPicked((p) => p.filter((_, m) => m !== n))}>
-            {tiles[i]}
+            <Tx s={tiles[i]} />
           </button>
         ))}
       </div>
       <div className="tiles">
         {tiles.map((w, i) => (
           <button key={i} className={`tile ${picked.includes(i) ? 'used' : ''}`} disabled={locked || picked.includes(i)} onClick={() => add(i)}>
-            {w}
+            <Tx s={w} />
           </button>
         ))}
       </div>
@@ -268,11 +284,11 @@ export function Fill({ ex, lang, locked, setCheck }: ExProps<'fill'>) {
       <h2 className="ex-h">{t(lang, 'fill')}</h2>
       <div className="fill">
         <p className="fill-line">
-          {ex.before} <span className={`gap ${sel !== null ? 'on' : ''}`}>{sel !== null ? ex.opts[sel] : ' '}</span> {ex.after}
+          <Tx s={ex.before} /> <span className={`gap ${sel !== null ? 'on' : ''}`}>{sel !== null ? <Tx s={ex.opts[sel]} /> : ' '}</span> <Tx s={ex.after} />
         </p>
         <p className="hint">{tr(lang, ex.tr)}</p>
       </div>
-      <Options opts={ex.opts} sel={sel} setSel={setSel} locked={locked} ans={ex.ans} />
+      <Options opts={ex.opts} sel={sel} setSel={setSel} locked={locked} ans={ex.ans} en={isZh(ex.opts.join(''))} />
     </div>
   )
 }
@@ -308,7 +324,7 @@ export function Match({ ex, lang, finish }: ExProps<'match'>) {
         <div>
           {left.map((x) => (
             <button key={x.i} className={cls(0, x.i)} disabled={done.includes(x.i)} onClick={() => (setA(x.i), say(x.s))}>
-              {x.s}
+              <Tx s={x.s} />
             </button>
           ))}
         </div>
@@ -336,7 +352,7 @@ export function Speak({ ex, lang, locked, setCheck, finish }: ExProps<'speak'>) 
     if (state === 'rec') return rec.current?.stop()
     setState('rec')
     setLive('')
-    const r = listen(setLive)
+    const r = listen(setLive, isZh(ex.en) ? 'zh-CN' : 'en-US')
     rec.current = r
     try {
       const alts = await r.done
@@ -370,8 +386,8 @@ export function Speak({ ex, lang, locked, setCheck, finish }: ExProps<'speak'>) 
       <Bubble>
         <span className="en-big sw-row">
           {(res?.words ?? ex.en.split(/\s+/).map((text) => ({ text, state: '' as const, said: undefined }))).map((w, i) => (
-            <button key={i} className={`sw ${w.state}`} onClick={() => say(w.text.replace(/[^A-Za-z0-9'’ -]/g, ''), true)}>
-              {w.text}
+            <button key={i} className={`sw ${w.state}`} onClick={() => say(bareWord(w.text), true)}>
+              <Tx s={w.text} />
               {w.said && <small>{w.said}</small>}
             </button>
           ))}
@@ -399,8 +415,8 @@ export function Speak({ ex, lang, locked, setCheck, finish }: ExProps<'speak'>) 
               </div>
               {weak && (
                 <p className="pron-tip">
-                  <button className="sw-tip" onClick={() => say(weak.text.replace(/[^A-Za-z0-9'’ -]/g, ''), true)}>
-                    <Speaker size={16} /> {weak.text.replace(/[^A-Za-z0-9'’ -]/g, '')}
+                  <button className="sw-tip" onClick={() => say(bareWord(weak.text), true)}>
+                    <Speaker size={16} /> <Tx s={bareWord(weak.text)} />
                   </button>{' '}
                   {t(lang, tipFor(weak.text))}
                 </p>

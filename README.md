@@ -90,6 +90,16 @@ Word coverage is checked against the [CEFR-J Wordlist](http://www.cefr-j.org/) (
 31. Discussion and negotiation: strong and soft opinions, conceding (*Admittedly…*), making and turning down offers.
 32. Professional English: business emails, describing graphs and trends, IELTS-style speaking.
 
+## Chinese course
+
+The second course: Mandarin Chinese, HSK 1, for Tajik and Russian speakers. The learner picks a course at the start and can switch any time from the flag at the top; each course keeps its own progress (lesson ids start with `zu`, word keys are characters).
+
+- 6 units, 24 lessons, about 180 new words and phrases: greetings and tones, numbers and family, this and that, food and shopping, time and dates, places, study, free time and weather.
+- Pinyin is shown over every character (it can be hidden in the profile); the textbook tone changes of 一 and 不 are applied.
+- Chinese voice for listening and the zh-CN recogniser for speaking. Speaking is scored character by character; the right syllable with the wrong tone counts as "almost", with a tone tip.
+- Grammar notes compare Chinese with Tajik and Russian (measure words like «нафар» and «дона», the reversed 的 «изофа», time before the verb).
+- Sentences in `src/course/zh.ts` and `zh_b.ts` are written with a space between words: the spaces make the word tiles and are not shown. `npm run pinyin` rebuilds `src/course/zh_py.ts` (the pinyin of every word, made with pinyin-pro, with textbook neutral tones fixed by hand).
+
 ## Stories
 
 The Stories tab (Ҳикояҳо) has 10 short illustrated stories (A1: 4, A2: 3, B1: 3), told by Bars. Lines appear one at a time with audio; the Tajik or Russian translation sits under each line and can be hidden; tap a line to hear it again. Questions in the story must be answered before going on. A story gives 10 XP, plus 5 when every question is right the first time. Stories live in `src/course/stories.ts`.

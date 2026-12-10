@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react'
-import type { UiLang } from './types'
+import type { CourseId, UiLang } from './types'
 
 export type State = {
   ui: UiLang | null
@@ -16,12 +16,16 @@ export type State = {
   srs: Record<string, Card>
   /** Daily reminder on this device, and its local time (HH:MM). */
   remind: { on: boolean; time: string }
+  /** The course being learnt. Progress of every course is kept: lesson ids and word keys never clash. */
+  course: CourseId
+  /** Show pinyin over Chinese characters. */
+  py: boolean
 }
 
 export type Card = { b: number; due: number }
 
 const KEY = 'lingobars:v1'
-const fresh: State = { ui: null, goal: 10, xp: 0, done: {}, words: [], streak: 0, best: 0, lastDay: '', todayXp: 0, todayDay: '', srs: {}, remind: { on: false, time: '19:00' } }
+const fresh: State = { ui: null, goal: 10, xp: 0, done: {}, words: [], streak: 0, best: 0, lastDay: '', todayXp: 0, todayDay: '', srs: {}, remind: { on: false, time: '19:00' }, course: 'en', py: true }
 
 export const dayKey = (d = new Date()) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`
 const yesterday = () => dayKey(new Date(Date.now() - 864e5))
@@ -107,4 +111,4 @@ export const finishReview = (xp: number, results: Record<string, boolean>) =>
 /** Words learnt before reviews existed have no card yet: treat them as due. */
 export const cardOf = (s: State, w: string): Card => s.srs[w] ?? { b: 1, due: 0 }
 
-export const reset = () => set({ ...fresh, ui: state.ui, goal: state.goal })
+export const reset = () => set({ ...fresh, ui: state.ui, goal: state.goal, course: state.course })

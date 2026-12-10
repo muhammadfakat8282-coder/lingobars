@@ -7,6 +7,8 @@ import type { Lesson } from '../types'
 import { say } from '../speech'
 import { Mascot } from '../components/Mascot'
 import { Speaker } from '../components/Icons'
+import { Tx } from '../components/Tx'
+import { pinyinLine } from '../zh'
 
 type Filter = 'all' | 'weak' | 'known'
 
@@ -26,7 +28,8 @@ export function Words({ onPractice, onStart }: { onPractice: () => void; onStart
     if (f === 'weak' && b > 1) return false
     if (f === 'known' && b < 4) return false
     const needle = q.trim().toLowerCase()
-    return !needle || w.en.toLowerCase().includes(needle) || tr(lang, w.tr).toLowerCase().includes(needle)
+    const py = s.course === 'zh' ? pinyinLine(w.en).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ /g, '') : ''
+    return !needle || w.en.toLowerCase().includes(needle) || tr(lang, w.tr).toLowerCase().includes(needle) || (!!py && py.includes(needle.replace(/ /g, '')))
   })
 
   return (
@@ -53,9 +56,9 @@ export function Words({ onPractice, onStart }: { onPractice: () => void; onStart
         </div>
       </div>
 
-      <h2 className="w-h">{t(lang, 'topics')}</h2>
-      <p className="w-sub">{t(lang, 'topicsTx')}</p>
-      {[...new Set(TOPICS.map((tp) => tp.level))].map((lv) => (
+      {s.course === 'en' && <h2 className="w-h">{t(lang, 'topics')}</h2>}
+      {s.course === 'en' && <p className="w-sub">{t(lang, 'topicsTx')}</p>}
+      {s.course === 'en' && [...new Set(TOPICS.map((tp) => tp.level))].map((lv) => (
         <section key={lv} className="tp-level">
           <h3>{lv}</h3>
           <div className="tp-grid">
@@ -101,7 +104,9 @@ export function Words({ onPractice, onStart }: { onPractice: () => void; onStart
                 <li key={w.key}>
                   <span className="w-pic">{w.pic || '•'}</span>
                   <span className="w-main">
-                    <b>{w.en}</b>
+                    <b>
+                      <Tx s={w.en} />
+                    </b>
                     <small>{tr(lang, w.tr)}</small>
                   </span>
                   <span className={`w-meter l${lv}`} aria-label={`${lv}/4`}>

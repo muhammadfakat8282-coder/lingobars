@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
-import type { Lesson, UiLang } from '../types'
+import type { CourseId, Lesson, UiLang } from '../types'
 import { nWords, t, tr } from '../i18n'
-import { EN, ALL_LESSONS } from '../course/en'
+import { COURSES, LESSONS } from '../course'
 import { reset, set, useStore } from '../store'
 import { Mascot } from '../components/Mascot'
 import { Book, Cards, Check, Clock, Fire, Gem, Lock, Star, Target } from '../components/Icons'
@@ -11,21 +11,54 @@ import { AccountCard, AuthBox } from './Cloud'
 import { cloudOn, useSession } from '../cloud'
 import { disableReminder, enableReminder, needsInstall, pushSupported } from '../reminder'
 
+/** The flag of a course's language. */
+export function Flag({ c, w = 30 }: { c: CourseId; w?: number }) {
+  if (c === 'zh')
+    return (
+      <svg viewBox="0 0 30 20" width={w} height={(w * 2) / 3} aria-hidden="true">
+        <rect width="30" height="20" rx="3" fill="#de2910" />
+        <path fill="#ffde00" d="M6 2.6l1.06 3.26h3.42l-2.77 2.01 1.06 3.26L6 9.12l-2.77 2.01 1.06-3.26-2.77-2.01h3.42z" />
+        <circle cx="12" cy="2.6" r=".9" fill="#ffde00" />
+        <circle cx="14" cy="4.8" r=".9" fill="#ffde00" />
+        <circle cx="14" cy="7.8" r=".9" fill="#ffde00" />
+        <circle cx="12" cy="10" r=".9" fill="#ffde00" />
+      </svg>
+    )
+  return (
+    <svg viewBox="0 0 30 20" width={w} height={(w * 2) / 3} aria-hidden="true">
+      <rect width="30" height="20" rx="3" fill="#24418f" />
+      <path d="M0 0l30 20M30 0 0 20" stroke="#fff" strokeWidth="4" />
+      <path d="M0 0l30 20M30 0 0 20" stroke="#d63a3a" strokeWidth="1.6" />
+      <path d="M15 0v20M0 10h30" stroke="#fff" strokeWidth="6" />
+      <path d="M15 0v20M0 10h30" stroke="#d63a3a" strokeWidth="3.4" />
+    </svg>
+  )
+}
+
+const COURSE_IDS: CourseId[] = ['en', 'zh']
+
 export function TopStats() {
   const s = useStore()
   const lang = s.ui!
   const goalXp = s.goal * 2
+  const [menu, setMenu] = useState(false)
   return (
     <div className="stats">
-      <span className="flag" title={t(lang, 'course')}>
-        <svg viewBox="0 0 30 20" width="30" height="20" aria-hidden="true">
-          <rect width="30" height="20" rx="3" fill="#24418f" />
-          <path d="M0 0l30 20M30 0 0 20" stroke="#fff" strokeWidth="4" />
-          <path d="M0 0l30 20M30 0 0 20" stroke="#d63a3a" strokeWidth="1.6" />
-          <path d="M15 0v20M0 10h30" stroke="#fff" strokeWidth="6" />
-          <path d="M15 0v20M0 10h30" stroke="#d63a3a" strokeWidth="3.4" />
-        </svg>
-        EN
+      <span className="flag-wrap">
+        <button className="flag" title={t(lang, 'course')} aria-expanded={menu} onClick={() => setMenu((m) => !m)}>
+          <Flag c={s.course} />
+          {s.course.toUpperCase()}
+        </button>
+        {menu && (
+          <span className="flag-menu" role="menu">
+            {COURSE_IDS.map((c) => (
+              <button key={c} role="menuitemradio" aria-checked={s.course === c} onClick={() => (set({ course: c }), setMenu(false))}>
+                <Flag c={c} />
+                {tr(lang, COURSES[c].name)}
+              </button>
+            ))}
+          </span>
+        )}
       </span>
       <span className={`st fire ${s.lastDay && s.streak ? 'on' : ''}`} title={t(lang, 'streak')}>
         <Fire /> {s.streak}
@@ -51,7 +84,8 @@ export function Path({ onStart, onReview }: { onStart: (l: Lesson) => void; onRe
   const lang = s.ui!
   const [open, setOpen] = useState<string | null>(null)
   // The path's current lesson: reading lessons are extras and never hold it back.
-  const firstOpen = ALL_LESSONS.findIndex((l) => !l.read && !s.done[l.id])
+  const course = COURSES[s.course]
+  const firstOpen = LESSONS[s.course].findIndex((l) => !l.read && !s.done[l.id])
   let n = 0
   const due = dueWords(s).length
   return (
@@ -65,7 +99,7 @@ export function Path({ onStart, onReview }: { onStart: (l: Lesson) => void; onRe
           <em>{t(lang, 'go')}</em>
         </button>
       )}
-      {EN.units.map((u, ui) => (
+      {course.units.map((u, ui) => (
         <section key={u.id} className="unit" style={{ '--u': u.color } as React.CSSProperties}>
           <div className="unit-head">
             <div>
@@ -161,8 +195,10 @@ export function Results({ o, lang, onNext }: { o: Outcome; lang: UiLang; onNext:
 export function Profile() {
   const s = useStore()
   const lang = s.ui!
-  const lessons = Object.keys(s.done).length
-  const level = (EN.units.find((u) => u.lessons.some((x) => !x.read && !s.done[x.id])) ?? EN.units[EN.units.length - 1]).level
+  const course = COURSES[s.course]
+  const all = LESSONS[s.course]
+  const lessons = all.filter((x) => s.done[x.id]).length
+  const level = (course.units.find((u) => u.lessons.some((x) => !x.read && !s.done[x.id])) ?? course.units[course.units.length - 1]).level
   return (
     <div className="profile">
       <div className="prof-head">
@@ -170,7 +206,7 @@ export function Profile() {
         <div>
           <h2>Lingobars</h2>
           <p>
-            {t(lang, 'course')} · {t(lang, 'level')} {level}
+            {tr(lang, course.name)} · {t(lang, 'level')} {level}
           </p>
         </div>
       </div>
@@ -188,7 +224,7 @@ export function Profile() {
         <div className="tile-stat">
           <Book className="c-teal" />
           <b>
-            {lessons}/{ALL_LESSONS.length}
+            {lessons}/{all.length}
           </b>
           <small>{t(lang, 'lessonsDone')}</small>
         </div>
@@ -200,6 +236,14 @@ export function Profile() {
       </div>
       <AccountCard />
       <ReminderCard />
+      {s.course === 'zh' && (
+        <label className="py-row">
+          <span>{t(lang, 'pinyin')}</span>
+          <button className={`switch ${s.py ? 'on' : ''}`} role="switch" aria-checked={s.py} onClick={() => set({ py: !s.py })}>
+            <i />
+          </button>
+        </label>
+      )}
       <h3>{t(lang, 'uiLang')}</h3>
       <div className="seg">
         {(['tg', 'ru'] as const).map((l) => (
@@ -287,7 +331,7 @@ function ReminderCard() {
 export function Onboarding() {
   const [lang, setLang] = useState<UiLang | null>(null)
   const [goal, setGoal] = useState(10)
-  const [step, setStep] = useState<'goal' | 'acc'>('goal')
+  const [step, setStep] = useState<'course' | 'goal' | 'acc'>('course')
   const session = useSession()
   // Signed in (or came back from the email link): onboarding is done.
   useEffect(() => {
@@ -318,6 +362,24 @@ export function Onboarding() {
             Русский
           </button>
         </div>
+      </div>
+    )
+  if (step === 'course')
+    return (
+      <div className="onb">
+        <div className="bubble-row">
+          <Mascot size={110} mood="talk" />
+          <div className="bubble">{t(lang, 'chooseCourse')}</div>
+        </div>
+        <div className="lang-pick">
+          {COURSE_IDS.map((c) => (
+            <button key={c} className="opt big" onClick={() => (set({ course: c }), setStep('goal'))}>
+              <Flag c={c} w={54} />
+              {tr(lang, COURSES[c].name)}
+            </button>
+          ))}
+        </div>
+        <p className="hint">{t(lang, 'courseNote')}</p>
       </div>
     )
   if (step === 'acc')

@@ -5,6 +5,7 @@ import { sfx } from '../speech'
 import { Build, Choose, Fill, Listen, Match, NewWord, Pick, Read, Reply, Speak, Tip, type ExProps } from '../exercises/Exercises'
 import { Check, Close, Heart } from '../components/Icons'
 import { Mascot } from '../components/Mascot'
+import { Tx } from '../components/Tx'
 
 const HEARTS = 5
 const PASSIVE = new Set<Ex['k']>(['new', 'tip'])
@@ -136,7 +137,11 @@ export function Lesson({ lesson, lang, onExit, onRetry, onDone, onAnswer }: { le
               <span className="fb-ic">{fb.ok ? <Check size={30} /> : <Close size={28} />}</span>
               <div>
                 <b>{fb.ok ? fb.praise : t(lang, 'wrong')}</b>
-                {!fb.ok && fb.solution && <span className="sol">{fb.solution}</span>}
+                {!fb.ok && fb.solution && (
+                  <span className="sol">
+                    <Tx s={fb.solution} />
+                  </span>
+                )}
               </div>
             </div>
           )}

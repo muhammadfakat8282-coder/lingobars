@@ -462,3 +462,23 @@ h1, h2, h3 { margin: 0; line-height: 1.15; text-wrap: balance }
 .st-hint { flex: 1 1 200px; color: var(--violet); font-weight: 700 }
 .story .lx-top .rd-tr { flex: none }
 @media (prefers-reduced-motion: reduce) { .st-props span { animation: none } }
+
+/* ---------- Chinese ---------- */
+.zh { font-family: 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', 'Noto Sans CJK SC', 'Microsoft YaHei', 'Source Han Sans SC', sans-serif; letter-spacing: .02em }
+.zh ruby { ruby-position: over; margin: 0 .04em }
+.zh rt { font-family: Nunito, system-ui, sans-serif; font-size: .5em; font-weight: 700; color: var(--teal-d, #0d8a86); letter-spacing: 0; line-height: 1.1 }
+.zh .zh-p { margin-right: .05em }
+.tile .zh rt, .opt .zh rt { font-size: .55em }
+.sw .zh rt { color: inherit; opacity: .8 }
+.flag-wrap { position: relative; display: inline-flex }
+button.flag { background: none; border: 0; padding: 4px 6px; border-radius: 10px; cursor: pointer; color: inherit; font: inherit; font-weight: 800; font-size: 17px }
+button.flag:hover { background: var(--line) }
+.flag-menu { position: absolute; top: calc(100% + 6px); left: 0; z-index: 30; display: flex; flex-direction: column; gap: 4px; min-width: 190px; padding: 8px; background: var(--card, #fff); border: 2px solid var(--line); border-radius: 16px; box-shadow: 0 10px 30px rgb(0 0 0 / .12) }
+.flag-menu button { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 0; border-radius: 12px; background: none; font: inherit; font-weight: 800; color: inherit; cursor: pointer; text-align: left }
+.flag-menu button:hover, .flag-menu button[aria-checked='true'] { background: var(--line) }
+.flag-menu svg, .flag svg, .lang-pick svg { border-radius: 4px; flex: none }
+.py-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 18px 0 4px; font-weight: 700 }
+
+.tile.used .zh rt { color: transparent }
+.card-new .en .zh, .en-big .zh { font-size: 1.25em }
+.fill-line .zh { font-size: 1.15em }

@@ -1,21 +1,27 @@
 import type { Ex, L, Lesson } from './types'
-import { ALL_LESSONS } from './course/en'
-import { ALL_TOPIC_LESSONS } from './course/topics'
+import type { CourseId } from './types'
+import { WORD_LESSONS } from './course'
 import { cardOf, dayNum, type State } from './store'
 
 export type Word = { key: string; en: string; tr: L; pic?: string }
 
-/** Every word and phrase the course teaches, in course order. Keys match State.words. */
-export const VOCAB: Word[] = (() => {
+/** Every word and phrase a course teaches, in course order. Keys match State.words. */
+const vocabOf = (c: CourseId): Word[] => {
   const seen = new Map<string, Word>()
-  for (const l of [...ALL_LESSONS, ...ALL_TOPIC_LESSONS])
+  for (const l of WORD_LESSONS[c])
     for (const e of l.ex)
       if (e.k === 'new' && !seen.has(e.en.toLowerCase())) seen.set(e.en.toLowerCase(), { key: e.en.toLowerCase(), en: e.en, tr: e.tr, pic: e.pic })
   return [...seen.values()]
-})()
-const BY_KEY = new Map(VOCAB.map((w) => [w.key, w]))
+}
+export const VOCABS: Record<CourseId, Word[]> = { en: vocabOf('en'), zh: vocabOf('zh') }
+let VOCAB = VOCABS.en
+const BY_KEY = new Map([...VOCABS.en, ...VOCABS.zh].map((w) => [w.key, w]))
 
-export const learnt = (s: State) => VOCAB.filter((w) => s.words.includes(w.key))
+/** Words of the course being learnt that the learner has met. */
+export const learnt = (s: State) => {
+  const met = new Set(s.words)
+  return VOCABS[s.course].filter((w) => met.has(w.key))
+}
 export const dueWords = (s: State) => learnt(s).filter((w) => cardOf(s, w.key).due <= dayNum())
 
 const shuffle = <T,>(a: T[]) => {
@@ -28,7 +34,7 @@ const shuffle = <T,>(a: T[]) => {
 }
 
 const isPhrase = (w: Word) => w.en.includes(' ')
-const plain = (s: string) => s.replace(/[.,!?…]/g, '').trim()
+const plain = (s: string) => s.replace(/[.,!?…，。！？、；：]/g, '').trim()
 const sameTr = (a: L, b: L) => a.tg === b.tg || a.ru === b.ru
 
 /** Words the learner has met: wrong options come from these first, so they are real choices. */
@@ -58,8 +64,9 @@ export const pickWords = (s: State, n = REVIEW_SIZE) =>
  * rotating between meaning → English, English → meaning and listening.
  * `keys[i]` is the word exercise i tests (null for the closing match).
  */
-export const makeReview = (words: Word[], met: string[] = []): { lesson: Lesson; keys: (string | null)[] } => {
+export const makeReview = (words: Word[], met: string[] = [], course: CourseId = 'en'): { lesson: Lesson; keys: (string | null)[] } => {
   known = new Set(met)
+  VOCAB = VOCABS[course]
   const ex: Ex[] = []
   const keys: (string | null)[] = []
   shuffle(words).forEach((w, i) => {

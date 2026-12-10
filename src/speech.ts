@@ -1,14 +1,21 @@
 // Text-to-speech, speech recognition and small feedback sounds, all in the browser.
 
+import { HAN, bare, isZh, spoken, syllable, toneOf } from './zh'
+
 let voice: SpeechSynthesisVoice | null = null
+let zhVoice: SpeechSynthesisVoice | null = null
 const pickVoice = () => {
-  const vs = speechSynthesis.getVoices().filter((v) => v.lang.replace('_', '-').startsWith('en'))
+  const all = speechSynthesis.getVoices().map((v) => ({ v, lang: v.lang.replace('_', '-') }))
+  const vs = all.filter((x) => x.lang.startsWith('en')).map((x) => x.v)
   const pref = ['en-US', 'en-GB']
   voice =
     vs.find((v) => pref.includes(v.lang) && /google|natural|samantha|daniel/i.test(v.name)) ||
     vs.find((v) => pref.includes(v.lang)) ||
     vs[0] ||
     null
+  // Mandarin as spoken in mainland China; Cantonese (zh-HK) would read the characters differently.
+  const zs = all.filter((x) => /^(zh-CN|zh-Hans|cmn)/i.test(x.lang) || (x.lang === 'zh' && !/hong|canton|粤/i.test(x.v.name))).map((x) => x.v)
+  zhVoice = zs.find((v) => /google|natural|tingting|xiaoxiao|yunxi/i.test(v.name)) || zs[0] || null
 }
 if ('speechSynthesis' in window) {
   pickVoice()
@@ -18,10 +25,12 @@ if ('speechSynthesis' in window) {
 export const say = (text: string, slow = false) => {
   if (!('speechSynthesis' in window)) return
   speechSynthesis.cancel()
-  const u = new SpeechSynthesisUtterance(text)
-  u.lang = voice?.lang || 'en-US'
-  if (voice) u.voice = voice
-  u.rate = slow ? 0.6 : 0.95
+  const zh = isZh(text)
+  const u = new SpeechSynthesisUtterance(spoken(text))
+  const v = zh ? zhVoice : voice
+  u.lang = v?.lang || (zh ? 'zh-CN' : 'en-US')
+  if (v) u.voice = v
+  u.rate = slow ? (zh ? 0.55 : 0.6) : zh ? 0.85 : 0.95
   speechSynthesis.speak(u)
 }
 
@@ -40,10 +49,10 @@ const Ctor = RecCtor.SpeechRecognition || RecCtor.webkitSpeechRecognition
 export const canListen = !!Ctor
 
 /** Listens once and resolves with every alternative the recogniser heard; `onPartial` shows the words live. */
-export const listen = (onPartial?: (text: string) => void): { done: Promise<string[]>; stop: () => void } => {
+export const listen = (onPartial?: (text: string) => void, lang = 'en-US'): { done: Promise<string[]>; stop: () => void } => {
   if (!Ctor) return { done: Promise.reject(new Error('unsupported')), stop: () => {} }
   const r = new Ctor()
-  r.lang = 'en-US'
+  r.lang = lang
   r.interimResults = !!onPartial
   r.maxAlternatives = 5
   const done = new Promise<string[]>((res, rej) => {
@@ -66,7 +75,7 @@ export const words = (s: string) =>
   s
     .toLowerCase()
     .replace(/[’']/g, "'")
-    .replace(/[^a-z0-9' ]+/g, ' ')
+    .replace(/[^a-z0-9'\u3400-\u9fff ]+/g, ' ')
     .split(' ')
     .filter(Boolean)
 
@@ -204,6 +213,7 @@ export type Assessment = { score: number; words: WordMark[]; heard: string }
 
 /** Marks every word of the target: said well, said almost (sounded like another word), or not heard. */
 export const assess = (target: string, alts: string[]): Assessment => {
+  if (isZh(target)) return assessZh(target, alts)
   const shown = target.split(/\s+/).filter((w) => norm(w).length)
   const owner: number[] = []
   const toks = shown.flatMap((w, i) => norm(w).map((x) => (owner.push(i), x)))
@@ -221,9 +231,10 @@ export const assess = (target: string, alts: string[]): Assessment => {
   return { score: toks.length ? credit.reduce((a, b) => a + b, 0) / toks.length : 0, words, heard: best.a }
 }
 
-export type TipKey = 'tipTh' | 'tipW' | 'tipNg' | 'tipH' | 'tipR' | 'tipEe' | 'tipEnd' | 'tipSlow'
+export type TipKey = 'tipTone' | 'tipTh' | 'tipW' | 'tipNg' | 'tipH' | 'tipR' | 'tipEe' | 'tipEnd' | 'tipSlow'
 /** The sound a Tajik or Russian speaker most likely got wrong in this word. */
 export const tipFor = (word: string): TipKey => {
+  if (isZh(word)) return 'tipTone'
   const w = word.toLowerCase().replace(/[^a-z]/g, '')
   if (w.includes('th')) return 'tipTh'
   if (/(^|[^aeo])w[aeiouy]/.test(w)) return 'tipW'
@@ -233,4 +244,55 @@ export const tipFor = (word: string): TipKey => {
   if (/(ed|ts|st|nd|ks|ps|ds|ld|lt|nt|ft|pt|ct|sk)$/.test(w)) return 'tipEnd'
   if (w.includes('r')) return 'tipR'
   return 'tipSlow'
+}
+
+// ---------------------------------------------------------------------------
+// Chinese: the recogniser writes characters, so compare character by character.
+// The same syllable with another tone (妈 for 马) is "close": the tone needs work.
+// Characters that sound exactly alike (他/她/它, 在/再) count as said.
+
+const ZH_DIGIT = '零一二三四五六七八九'
+const zhNum = (n: number): string => {
+  if (n < 10) return ZH_DIGIT[n]
+  if (n < 100) return (n >= 20 ? ZH_DIGIT[Math.floor(n / 10)] : '') + '十' + (n % 10 ? ZH_DIGIT[n % 10] : '')
+  if (n < 1000) return ZH_DIGIT[Math.floor(n / 100)] + '百' + (n % 100 ? (n % 100 < 10 ? '零' : '') + (n % 100 < 20 && n % 100 >= 10 ? '一' : '') + zhNum(n % 100) : '')
+  return String(n)
+}
+const zhChars = (s: string) => [...s.replace(/\d+/g, (d) => zhNum(+d)).replace(/两/g, '二')].filter((c) => HAN.test(c))
+const zhSim = (a: string, b: string) => {
+  if (a === b) return 1
+  const pa = syllable(a)
+  const pb = syllable(b)
+  if (!pa || !pb || bare(pa) !== bare(pb)) return 0
+  return toneOf(pa) === toneOf(pb) ? 1 : 0.6
+}
+const zhAlign = (t: string[], h: string[]) => {
+  const f = Array.from({ length: t.length + 1 }, () => new Array<number>(h.length + 1).fill(0))
+  for (let i = 1; i <= t.length; i++)
+    for (let j = 1; j <= h.length; j++) f[i][j] = Math.max(f[i - 1][j], f[i][j - 1], f[i - 1][j - 1] + zhSim(t[i - 1], h[j - 1]))
+  const got = t.map(() => ({ c: 0, said: '' }))
+  for (let i = t.length, j = h.length; i > 0 && j > 0; ) {
+    const s = zhSim(t[i - 1], h[j - 1])
+    if (s > 0 && f[i][j] === f[i - 1][j - 1] + s) (got[i - 1] = { c: s, said: h[j - 1] }), i--, j--
+    else if (f[i][j] === f[i - 1][j]) i--
+    else j--
+  }
+  return got
+}
+const assessZh = (target: string, alts: string[]): Assessment => {
+  // Target words are the course's space-separated words; 两 is heard as 二 by some recognisers.
+  const shown = target.split(/\s+/).filter((w) => zhChars(w).length)
+  const owner: number[] = []
+  const toks = shown.flatMap((w, i) => zhChars(w).map((x) => (owner.push(i), x)))
+  const runs = (alts.length ? alts : ['']).map((a) => ({ a, got: zhAlign(toks, zhChars(a)) }))
+  const total = (g: { c: number }[]) => g.reduce((n, x) => n + x.c, 0)
+  const best = runs.reduce((m, r) => (total(r.got) > total(m.got) ? r : m), runs[0])
+  const credit = toks.map((_, k) => Math.max(...runs.map((r) => r.got[k].c)))
+  const words: WordMark[] = shown.map((text, i) => {
+    const ks = toks.map((_, k) => k).filter((k) => owner[k] === i)
+    const c = Math.min(...ks.map((k) => credit[k]))
+    const said = ks.map((k) => best.got[k].said).join('')
+    return { text, state: c === 1 ? 'ok' : c > 0 ? 'close' : 'miss', said: c < 1 && said ? said : undefined }
+  })
+  return { score: toks.length ? credit.reduce((a, b) => a + b, 0) / toks.length : 0, words, heard: best.a }
 }

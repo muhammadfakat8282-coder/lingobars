@@ -27,7 +27,7 @@ export default function App() {
 
   const startReview = () => {
     const st = getState()
-    const { lesson, keys } = makeReview(pickWords(st), st.words)
+    const { lesson, keys } = makeReview(pickWords(st), st.words, st.course)
     review.current = { keys, results: {} }
     setRun((r) => r + 1)
     setLesson(lesson)
@@ -84,13 +84,17 @@ export default function App() {
       />
     )
 
-  const TABS: [Tab, typeof Book, 'tabLearn' | 'tabWords' | 'tabStories' | 'tabTalk' | 'tabMe'][] = [
+  // Stories are in English for now.
+  type TabDef = [Tab, typeof Book, 'tabLearn' | 'tabWords' | 'tabStories' | 'tabTalk' | 'tabMe']
+  const ALL_TABS: TabDef[] = [
     ['learn', Book, 'tabLearn'],
     ['words', Cards, 'tabWords'],
     ['stories', Scroll, 'tabStories'],
     ['talk', Chat, 'tabTalk'],
     ['me', User, 'tabMe'],
   ]
+  const TABS = ALL_TABS.filter(([id]) => id !== 'stories' || s.course === 'en')
+  const view: Tab = tab === 'stories' && s.course !== 'en' ? 'learn' : tab
   return (
     <div className="shell">
       <nav className="side" aria-label="Lingobars">
@@ -98,7 +102,7 @@ export default function App() {
           Lingo<span>bars</span>
         </div>
         {TABS.map(([id, I, k]) => (
-          <button key={id} aria-current={tab === id ? 'page' : undefined} onClick={() => setTab(id)}>
+          <button key={id} aria-current={view === id ? 'page' : undefined} onClick={() => setTab(id)}>
             <I size={26} />
             <span>{t(lang, k)}</span>
           </button>
@@ -109,11 +113,11 @@ export default function App() {
           <TopStats />
         </header>
         <main className="content">
-          {tab === 'learn' && <Path onStart={startLesson} onReview={startReview} />}
-          {tab === 'words' && <Words onPractice={startReview} onStart={startLesson} />}
-          {tab === 'stories' && <Stories onOpen={setStory} />}
-          {tab === 'talk' && <Talk onAccount={() => setTab('me')} />}
-          {tab === 'me' && <Profile />}
+          {view === 'learn' && <Path onStart={startLesson} onReview={startReview} />}
+          {view === 'words' && <Words onPractice={startReview} onStart={startLesson} />}
+          {view === 'stories' && <Stories onOpen={setStory} />}
+          {view === 'talk' && <Talk onAccount={() => setTab('me')} />}
+          {view === 'me' && <Profile />}
         </main>
       </div>
     </div>

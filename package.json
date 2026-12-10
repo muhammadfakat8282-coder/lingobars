@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "pinyin": "esbuild scripts/pinyin.ts --bundle --platform=node --format=esm --log-level=error --outfile=node_modules/.cache/pinyin.mjs && node node_modules/.cache/pinyin.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",
@@ -19,7 +20,9 @@
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.0",
+    "esbuild": "^0.28.2",
     "oxlint": "^1.94.0",
+    "pinyin-pro": "^3.29.5",
     "typescript": "~7.0.2",
     "vite": "^8.4.0",
     "vite-plugin-pwa": "^2.0.0"

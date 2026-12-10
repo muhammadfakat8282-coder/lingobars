@@ -1,4 +1,6 @@
 export type UiLang = 'tg' | 'ru'
+/** Courses: English and Mandarin Chinese. */
+export type CourseId = 'en' | 'zh'
 
 /** Text in each interface language. */
 export type L = { tg: string; ru: string }
@@ -30,7 +32,7 @@ export type Ex =
 /** `read`: an optional reading lesson at the end of a unit; it does not block the path. */
 export type Lesson = { id: string; title: L; ex: Ex[]; read?: true }
 export type Unit = { id: string; title: L; desc: L; level: string; color: string; lessons: Lesson[] }
-export type Course = { id: string; name: L; units: Unit[] }
+export type Course = { id: CourseId; name: L; units: Unit[] }
 
 /** What the lesson needs from an exercise when the learner presses Check. */
 export type Result = { ok: boolean; solution?: string; noPenalty?: boolean; skip?: boolean }
