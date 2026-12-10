@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { nWords, t, tr } from '../i18n'
 import { cardOf, MAX_BOX, useStore } from '../store'
-import { dueWords, learnt } from '../review'
+import { dueWords, hskWords, learnt, type Word } from '../review'
 import { TOPICS, TOPIC_LESSONS, ZH_TOPICS, ZH_TOPIC_LESSONS } from '../course/topics'
 import type { Lesson } from '../types'
 import { say } from '../speech'
@@ -15,7 +15,7 @@ type Filter = 'all' | 'weak' | 'known'
 /** How well a word is remembered, as 0–4 filled bars. */
 const level = (b: number) => Math.round((Math.min(b, MAX_BOX) / MAX_BOX) * 4)
 
-export function Words({ onPractice, onStart }: { onPractice: () => void; onStart: (l: Lesson) => void }) {
+export function Words({ onPractice, onStart, onPracticeWords }: { onPractice: () => void; onStart: (l: Lesson) => void; onPracticeWords: (ws: Word[]) => void }) {
   const s = useStore()
   const lang = s.ui!
   const [q, setQ] = useState('')
@@ -57,6 +57,8 @@ export function Words({ onPractice, onStart }: { onPractice: () => void; onStart
           {all.length > 0 && all.length < 4 && <small className="muted">{t(lang, 'needMore')}</small>}
         </div>
       </div>
+
+      {s.course === 'zh' && <HskLists onPractice={onPracticeWords} />}
 
       <h2 className="w-h">{t(lang, 'topics')}</h2>
       <p className="w-sub">{t(lang, 'topicsTx')}</p>
@@ -126,5 +128,88 @@ export function Words({ onPractice, onStart }: { onPractice: () => void; onStart
         </>
       )}
     </div>
+  )
+}
+
+const PAGE = 60
+const shuffle = <T,>(a: T[]) => a.map((x) => [Math.random(), x] as const).sort((a, b) => a[0] - b[0]).map((x) => x[1])
+
+/** The full word list of each HSK level: what is learnt, what is still ahead. */
+function HskLists({ onPractice }: { onPractice: (ws: Word[]) => void }) {
+  const s = useStore()
+  const lang = s.ui!
+  const [lv, setLv] = useState(1)
+  const [q, setQ] = useState('')
+  const [n, setN] = useState(PAGE)
+  const words = useMemo(() => hskWords(lv), [lv])
+  const met = useMemo(() => new Set(s.words), [s.words])
+  const known = words.filter((w) => met.has(w.key)).length
+  const needle = q.trim().toLowerCase()
+  const list = needle
+    ? words.filter((w) => w.en.includes(needle) || tr(lang, w.tr).toLowerCase().includes(needle) || pinyinLine(w.en).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ /g, '').includes(needle.replace(/ /g, '')))
+    : words
+  // Practice: the weakest words already met first, then new ones of the level.
+  const practice = () => {
+    const seen = words.filter((w) => met.has(w.key)).sort((a, b) => cardOf(s, a.key).b - cardOf(s, b.key).b)
+    const pick = [...shuffle(seen.slice(0, 16)).slice(0, 8)]
+    for (const w of shuffle(words.filter((w) => !met.has(w.key)))) if (pick.length < 8) pick.push(w)
+    onPractice(pick)
+  }
+  return (
+    <section className="hsk-lists">
+      <h2 className="w-h">{t(lang, 'hskLists')}</h2>
+      <p className="w-sub">{t(lang, 'hskListsTx')}</p>
+      <div className="seg" role="tablist">
+        {[1, 2, 3, 4].map((k) => (
+          <button key={k} role="tab" aria-selected={lv === k} onClick={() => (setLv(k), setN(PAGE), setQ(''))}>
+            HSK {k}
+          </button>
+        ))}
+      </div>
+      <div className="hsk-sum">
+        <span>
+          <b>{known}</b> / {words.length} {t(lang, 'learntOf')}
+        </span>
+        <span className="tp-bar" aria-hidden="true">
+          <i style={{ width: `${(known / words.length) * 100}%` }} />
+        </span>
+        <button className="btn primary sm" onClick={practice}>
+          {t(lang, 'practiceLevel')}
+        </button>
+      </div>
+      <input className="w-search" type="search" value={q} onChange={(e) => (setQ(e.target.value), setN(PAGE))} placeholder={t(lang, 'search')} aria-label={t(lang, 'search')} />
+      <ul className="w-list hsk-list">
+        {list.slice(0, n).map((w) => {
+          const on = met.has(w.key)
+          const lvl = on ? level(cardOf(s, w.key).b) : 0
+          return (
+            <li key={w.en} className={on ? '' : 'new'}>
+              <span className="w-pic">{w.pic || '•'}</span>
+              <span className="w-main">
+                <b>
+                  <Tx s={w.en} />
+                </b>
+                <small>{tr(lang, w.tr)}</small>
+              </span>
+              {on && (
+                <span className={`w-meter l${lvl}`} aria-label={`${lvl}/4`}>
+                  {[1, 2, 3, 4].map((i) => (
+                    <i key={i} className={i <= lvl ? 'on' : ''} />
+                  ))}
+                </span>
+              )}
+              <button className="say" onClick={() => say(w.en)} aria-label="Play">
+                <Speaker size={22} />
+              </button>
+            </li>
+          )
+        })}
+      </ul>
+      {list.length > n && (
+        <button className="btn ghost" onClick={() => setN(n + PAGE * 2)}>
+          {t(lang, 'showMore')} ({list.length - n})
+        </button>
+      )}
+    </section>
   )
 }

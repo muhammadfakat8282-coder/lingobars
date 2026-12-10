@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { Lesson as LessonT } from './types'
 import { t } from './i18n'
 import { finishExam, finishLesson, finishReview, getState, useStore } from './store'
-import { makeReview, pickWords } from './review'
+import { makeReview, pickWords, type Word } from './review'
 import { markActive } from './reminder'
 import { Words } from './screens/Words'
 import { Lesson, type Outcome } from './screens/Lesson'
@@ -31,9 +31,12 @@ export default function App() {
   // During a review: which word each exercise tests, and how each word went (first answer counts).
   const review = useRef<{ keys: (string | null)[]; results: Record<string, boolean> } | null>(null)
 
-  const startReview = () => {
+  // The words of the last practice chosen from a list, so Retry practises the same words.
+  const chosen = useRef<Word[] | null>(null)
+  const startReview = (words?: Word[]) => {
     const st = getState()
-    const { lesson, keys } = makeReview(pickWords(st), st.words, st.course)
+    chosen.current = words ?? null
+    const { lesson, keys } = makeReview(words ?? pickWords(st), st.words, st.course)
     review.current = { keys, results: {} }
     setRun((r) => r + 1)
     setLesson(lesson)
@@ -104,7 +107,7 @@ export default function App() {
         lesson={lesson}
         lang={lang}
         onExit={() => setLesson(null)}
-        onRetry={() => (review.current ? startReview() : setRun((r) => r + 1))}
+        onRetry={() => (review.current ? startReview(chosen.current ?? undefined) : setRun((r) => r + 1))}
         onAnswer={(src, ok) => {
           const k = review.current?.keys[src]
           if (k && review.current!.results[k] !== false) review.current!.results[k] = ok
@@ -147,8 +150,8 @@ export default function App() {
           <TopStats />
         </header>
         <main className="content">
-          {view === 'learn' && (hub && s.course === 'zh' ? <ExamHub onStart={(lv) => (setRun((r) => r + 1), setExam(makeExam(lv)))} onBack={() => setHub(false)} /> : <Path onStart={startLesson} onReview={startReview} onExam={() => setHub(true)} />)}
-          {view === 'words' && <Words onPractice={startReview} onStart={startLesson} />}
+          {view === 'learn' && (hub && s.course === 'zh' ? <ExamHub onStart={(lv) => (setRun((r) => r + 1), setExam(makeExam(lv)))} onBack={() => setHub(false)} /> : <Path onStart={startLesson} onReview={() => startReview()} onExam={() => setHub(true)} />)}
+          {view === 'words' && <Words onPractice={() => startReview()} onStart={startLesson} onPracticeWords={startReview} />}
           {view === 'stories' && <Stories onOpen={setStory} />}
           {view === 'talk' && <Talk onAccount={() => setTab('me')} />}
           {view === 'me' && <Profile />}

@@ -1,6 +1,7 @@
 import type { Ex, L, Lesson } from './types'
 import type { CourseId } from './types'
 import { WORD_LESSONS } from './course'
+import { HSK_WORDS } from './course/zh_hsk'
 import { cardOf, dayNum, type State } from './store'
 
 export type Word = { key: string; en: string; tr: L; pic?: string }
@@ -101,3 +102,12 @@ export const makeReview = (words: Word[], met: string[] = [], course: CourseId =
 }
 
 export const wordOf = (key: string) => BY_KEY.get(key)
+
+/** Two list words the course teaches under another form. */
+const HSK_ALIAS: Record<string, string> = { 面条儿: '面条', 游: '游泳' }
+/** Every word of an HSK level, in list order, with the course's card for it (meaning, picture). */
+export const hskWords = (level: number): Word[] =>
+  HSK_WORDS[level].flatMap((h) => {
+    const w = BY_KEY.get(h) ?? BY_KEY.get(HSK_ALIAS[h] ?? '')
+    return w ? [{ ...w, key: w.key, en: h }] : []
+  })

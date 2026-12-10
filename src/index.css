@@ -526,3 +526,10 @@ button.flag:hover { background: var(--line) }
 .ex-btns .btn { flex: 1; min-width: 180px }
 .ex-banner { border-color: color-mix(in srgb, var(--teal) 35%, var(--line)); background: color-mix(in srgb, var(--teal) 9%, var(--bg)); color: var(--teal) }
 .ex-banner em { background: var(--teal) }
+.hsk-lists { display: flex; flex-direction: column; gap: 12px; margin-bottom: 8px }
+.hsk-lists .w-h, .hsk-lists .w-sub { margin-bottom: 0 }
+.hsk-sum { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px }
+.hsk-sum .tp-bar { flex: 1; min-width: 120px; margin: 0 }
+.hsk-sum .btn { width: auto }
+.hsk-list li.new { opacity: .78 }
+.hsk-lists > .btn.ghost { align-self: center; width: auto }
