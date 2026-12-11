@@ -94,15 +94,16 @@ export function Path({ onStart, onReview, onExam, onJump }: { onStart: (l: Lesso
   // A level can be jumped to while the path has not reached its first lesson yet.
   const firstOf = (lv: string) => LESSONS[s.course].findIndex((l) => course.units.find((u) => u.lessons.includes(l))!.level === lv)
   const ahead = (lv: string) => firstOpen !== -1 && firstOf(lv) > firstOpen
-  const fresh = !LESSONS[s.course].some((l) => s.done[l.id])
+  // Levels still ahead of the learner: the card at the top offers them, wherever the learner is.
+  const later = levels.filter(ahead)
   return (
     <div className="path">
-      {fresh && (
+      {later.length > 0 && (
         <div className="jump-card">
           <b>{t(lang, 'jumpQ')}</b>
           <p>{t(lang, 'jumpQTx')}</p>
           <div className="jump-lvs">
-            {levels.slice(1).map((lv) => (
+            {later.map((lv) => (
               <button key={lv} className="btn sm" onClick={() => setAsk(lv)}>
                 {lv}
               </button>
