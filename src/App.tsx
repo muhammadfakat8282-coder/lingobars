@@ -32,8 +32,13 @@ export default function App() {
   const [exam, setExam] = useState<Exam | null>(null)
   const [examEnd, setExamEnd] = useState<{ answers: (Answer | undefined)[]; timeUp: boolean; xp: number } | null>(null)
   // The Premium page, opened from the profile or from a test that needs Premium to retake.
-  // Back from Alif's payment form (?paid=…): open the Premium page and check a few times until the payment lands.
-  const [prem, setPrem] = useState(() => new URLSearchParams(location.search).has('paid'))
+  // ?premium=1 (the link in our emails) opens the Premium page. Back from Alif's payment form (?paid=…):
+  // open it too and check a few times until the payment lands.
+  const [prem, setPrem] = useState(() => {
+    const q = new URLSearchParams(location.search)
+    if (q.has('premium')) history.replaceState(null, '', location.pathname)
+    return q.has('paid') || q.has('premium')
+  })
   const [checking, setChecking] = useState<'wait' | 'late' | undefined>(() => (new URLSearchParams(location.search).has('paid') ? 'wait' : undefined))
   useEffect(() => {
     if (checking !== 'wait') return

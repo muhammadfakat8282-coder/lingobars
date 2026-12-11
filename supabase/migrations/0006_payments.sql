@@ -40,3 +40,8 @@ begin
   return public.grant_premium_to(p.user_id, case p.plan when 'year' then 365 else 30 end, 'alif');
 end $$;
 revoke all on function public.payment_ok(text, text) from public, anon, authenticated;
+
+-- Tables and functions made through the SQL API get no default grants: the service role (Edge Functions) needs them.
+grant all on table public.payments to service_role;
+grant execute on function public.grant_premium_to(uuid, int, text) to service_role;
+grant execute on function public.payment_ok(text, text) to service_role;

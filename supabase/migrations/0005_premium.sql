@@ -31,3 +31,7 @@ begin
   return result;
 end $$;
 revoke all on function public.grant_premium(text, int, text) from public, anon, authenticated;
+
+-- Tables and functions made through the SQL API get no default grants: the service role (Edge Functions) needs them.
+grant all on table public.premium to service_role;
+grant execute on function public.grant_premium(text, int, text) to service_role;

@@ -123,6 +123,13 @@ Free: every lesson, review, story and word list. Premium (planned): unlimited re
 - Paying: Alif Acquiring (WebCheckout), with Korti Milli, Alif Mobi, Visa or Mastercard; 25 somoni a month or 199 a year. The learner picks a plan and a way to pay on the Premium page and is sent to Alif's form; Alif notifies `supabase/functions/alif-pay`, which checks the signature, asks Alif for the order's status itself, and only then marks the order paid and adds 30 or 365 days (once, however often Alif repeats the notification). Orders: the `payments` table (`supabase/migrations/0006_payments.sql`).
 - To turn payments on: get a merchant terminal from Alif (business acquiring), put `ALIF_TERMINAL_ID` and `ALIF_TERMINAL_PASSWORD` in Supabase → Edge Functions → Secrets (test terminal first; add `ALIF_LIVE=1` for real money), then set `ALIF_ON` (and, to lock test retakes, `PAYWALL_ON`) in `src/config.ts`. The price charged is set in the function; keep `PREMIUM_PRICE` the same. Payments in the web app only: Apple and Google require their own billing inside store apps.
 
+## Emails
+
+- `supabase/functions/bars-mail` sends a welcome email (Tajik or Russian, by the learner's UI language) about 10 minutes after an account is confirmed. With the `PREMIUM_SALE=1` secret it also sends one Premium email after 5 days. Learners who already have Premium get no sales email.
+- Mail goes through Resend. Secrets: `RESEND_API_KEY`; optional `MAIL_FROM` (default `Lingobars <bars@lingobars.com>`). The domain must be verified in Resend (DNS records at the registrar).
+- Migration `0007_mail.sql` adds `mail_log` (each kind is sent once), `mail_optout`, and a pg_cron job that calls the function every 15 minutes. Every email has a signed one-click unsubscribe link.
+- Links in emails open the web app; `/?premium=1` opens the Premium page. This is how store-app users can reach payment without a payment button inside the app.
+
 ## Daily reminder
 
 Profile → *Daily reminder*: the learner picks a time; if they have not practised by then, a push notification comes (Web Push, no third-party service).

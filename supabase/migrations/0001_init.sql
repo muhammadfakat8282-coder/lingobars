@@ -57,3 +57,7 @@ language sql security definer set search_path = public as $$
   returning count;
 $$;
 revoke all on function public.bump_chat_usage(uuid) from public, anon, authenticated;
+
+-- Tables and functions made through the SQL API get no default grants: the bars-chat function's service role needs them.
+grant all on table public.chat_usage to service_role;
+grant execute on function public.bump_chat_usage(uuid) to service_role;
