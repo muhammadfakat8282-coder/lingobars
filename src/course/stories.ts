@@ -15,6 +15,8 @@ export type Story = {
   steps: StoryStep[]
 }
 
+import { STORIES_B } from './stories_b'
+
 export const isQuiz = (s: StoryStep): s is StoryQuiz => 'q' in s
 
 const l = (tg: string, ru: string): L => ({ tg, ru })
@@ -34,7 +36,7 @@ const SELLER = l('Фурӯшанда', 'Продавец')
 const BOSS = l('Сардор', 'Начальник')
 const DRIVER = l('Ронанда', 'Водитель')
 
-export const STORIES: Story[] = [
+const BASE: Story[] = [
   {
     id: 's-autumn',
     level: 'A1',
@@ -263,3 +265,6 @@ export const STORIES: Story[] = [
     ],
   },
 ]
+
+/** Every English story: four per level up to B1, three for B2 and C1. The first of each level is free. */
+export const STORIES: Story[] = [...BASE, ...STORIES_B]

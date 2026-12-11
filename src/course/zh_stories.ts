@@ -1,7 +1,8 @@
 import type { L } from '../types'
 import type { Story, StoryLine, StoryQuiz } from './stories'
+import { ZH_STORIES_B } from './zh_stories_b'
 
-// Chinese stories, three per HSK level. Lines keep a space between words (for pinyin);
+// Chinese stories, three per HSK level here and a fourth in zh_stories_b.ts. Lines keep a space between words (for pinyin);
 // each story uses only words taught on the path up to its level, besides a few names (抓饭 plov, 帕米尔 Pamir, 库洛布 Kulob).
 const l = (tg: string, ru: string): L => ({ tg, ru })
 const ln = (en: string, tg: string, ru: string, who?: L): StoryLine => ({ en, tr: l(tg, ru), ...(who ? { who } : {}) })
@@ -19,7 +20,7 @@ const MUM = l('Модар', 'Мама')
 const WANG = l('Муаллим Ван', 'Учитель Ван')
 const SELLER = l('Фурӯшанда', 'Продавец')
 
-export const ZH_STORIES: Story[] = [
+const BASE: Story[] = [
   // ---- HSK 1 ----
   {
     id: 'zs-friend',
@@ -425,3 +426,6 @@ export const ZH_STORIES: Story[] = [
     ],
   },
 ]
+
+/** Every Chinese story: four per HSK level. The first of each level is free. */
+export const ZH_STORIES: Story[] = [...BASE, ...ZH_STORIES_B]
