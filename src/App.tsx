@@ -231,7 +231,7 @@ export default function App() {
           {prem && <Premium checking={checking} onBack={() => (setPrem(false), setChecking(undefined))} />}
           {!prem && view === 'learn' && (hub ? <ExamHub onStart={(lv) => (setRun((r) => r + 1), setExam(makeExam(s.course, lv)))} onBack={() => setHub(false)} onPremium={() => setPrem(true)} /> : <Path onStart={startLesson} onReview={() => startReview()} onExam={() => setHub(true)} onJump={startJump} onMistakes={startMisses} />)}
           {!prem && view === 'words' && <Words onPractice={() => startReview()} onStart={startLesson} onPracticeWords={startReview} onMistakes={startMisses} onPremium={() => setPrem(true)} />}
-          {!prem && view === 'stories' && <Stories onOpen={setStory} />}
+          {!prem && view === 'stories' && <Stories onOpen={setStory} onPremium={() => setPrem(true)} />}
           {!prem && view === 'me' && <Profile onPremium={() => setPrem(true)} />}
         </main>
       </div>

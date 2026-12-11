@@ -6,7 +6,8 @@ import { useStore } from '../store'
 import { isQuiz, STORIES, type Story } from '../course/stories'
 import { ZH_STORIES } from '../course/zh_stories'
 import { Tx } from '../components/Tx'
-import { Check, Close, Speaker } from '../components/Icons'
+import { Check, Close, Gem, Speaker } from '../components/Icons'
+import { usePremiumOpen } from '../premium'
 import { Mascot } from '../components/Mascot'
 import type { Outcome } from './Lesson'
 
@@ -28,8 +29,9 @@ function Cover({ story, lang, small }: { story: Story; lang: UiLang; small?: boo
 }
 
 /** The list of stories, grouped by level. */
-export function Stories({ onOpen }: { onOpen: (s: Story) => void }) {
+export function Stories({ onOpen, onPremium }: { onOpen: (s: Story) => void; onPremium: () => void }) {
   const s = useStore()
+  const premOpen = usePremiumOpen()
   const lang = s.ui!
   const list = s.course === 'zh' ? ZH_STORIES : STORIES
   const levels = [...new Set(list.map((x) => x.level))]
@@ -41,19 +43,27 @@ export function Stories({ onOpen }: { onOpen: (s: Story) => void }) {
         <section key={lv} className="tp-level">
           <h3>{lv}</h3>
           <div className="st-grid">
-            {list.filter((x) => x.level === lv).map((x) => (
-              <button key={x.id} className={`st-card ${s.done[x.id] ? 'done' : ''}`} onClick={() => onOpen(x)}>
-                <Cover story={x} lang={lang} small />
-                <b>{tr(lang, x.title)}</b>
-                {s.done[x.id] ? (
-                  <small className="st-done">
-                    <Check size={16} /> {t(lang, 'storyRead')}
-                  </small>
-                ) : (
-                  <small>+15 XP</small>
-                )}
-              </button>
-            ))}
+            {list.filter((x) => x.level === lv).map((x, i) => {
+              // The first story of each level is free; the rest need Premium (stories already read stay open).
+              const locked = i > 0 && !premOpen && !s.done[x.id]
+              return (
+                <button key={x.id} className={`st-card ${s.done[x.id] ? 'done' : ''} ${locked ? 'locked' : ''}`} onClick={() => (locked ? onPremium() : onOpen(x))}>
+                  <Cover story={x} lang={lang} small />
+                  <b>{tr(lang, x.title)}</b>
+                  {locked ? (
+                    <small className="st-prem">
+                      <Gem size={16} /> Premium
+                    </small>
+                  ) : s.done[x.id] ? (
+                    <small className="st-done">
+                      <Check size={16} /> {t(lang, 'storyRead')}
+                    </small>
+                  ) : (
+                    <small>+15 XP</small>
+                  )}
+                </button>
+              )
+            })}
           </div>
         </section>
       ))}

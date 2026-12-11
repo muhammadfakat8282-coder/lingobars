@@ -34,6 +34,7 @@ export function Premium({ onBack, checking }: { onBack: () => void; checking?: '
   }
   const rows: Row[] = [
     { k: 'premF1', free: true, prem: true },
+    { k: 'premF7', free: 'premFirstStory', prem: 'premAll' },
     { k: 'premF2', free: 'premOnce', prem: 'premUnlimited' },
     { k: 'premF4', free: 'premDaily', prem: 'premUnlimited' },
     { k: 'premF6', free: 5, prem: 'premUnlimited' },

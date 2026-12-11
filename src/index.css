@@ -584,3 +584,5 @@ button.flag:hover { background: var(--line) }
 .mis-card { padding: 20px; border-radius: 22px; border: 2px solid color-mix(in srgb, var(--apricot) 35%, var(--line)); background: color-mix(in srgb, var(--apricot) 8%, var(--bg)); margin-bottom: 20px }
 .mis-card .rv-nums .due b { color: var(--apricot) }
 .mis-card .btn svg { vertical-align: -3px }
+.st-card.locked .st-cover { filter: saturate(.35) brightness(.95) }
+.st-card .st-prem { display: inline-flex; align-items: center; gap: 4px; color: var(--violet); font-weight: 700 }

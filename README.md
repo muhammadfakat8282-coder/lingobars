@@ -114,7 +114,7 @@ The Stories tab (Ҳикояҳо) has 10 short illustrated stories (A1: 4, A2: 3,
 
 ## Premium
 
-Free: every lesson, review, story and word list, also offline. Premium: unlimited retakes of the HSK and level tests (free learners take each test once), practising one's mistakes as often as wanted (free: once a day) and unlimited hearts in lessons (free: 5).
+Free: every lesson, review and word list, the first story of each level, all offline. Premium: every story, unlimited retakes of the HSK and level tests (free learners take each test once), practising one's mistakes as often as wanted (free: once a day) and unlimited hearts in lessons (free: 5).
 
 - Switch: `PAYWALL_ON` in `src/config.ts`, on. With it `false` nothing is locked. The Premium page is Profile → *Lingobars Premium*; until `ALIF_ON` its pay button says payment is coming. Prices shown there: `PREMIUM_PRICE` in the same file.
 - Who has Premium: the `premium` table (`supabase/migrations/0005_premium.sql`), one row per account with an end date. A learner can read only their own row and cannot write it, so nobody can give themselves Premium. The app keeps the end date on the device, so Premium also works offline. Code: `src/premium.ts`, `src/screens/Premium.tsx`.
