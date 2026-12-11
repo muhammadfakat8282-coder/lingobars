@@ -137,10 +137,10 @@ export function Path({ onStart, onReview, onExam, onJump }: { onStart: (l: Lesso
           <em>{t(lang, 'go')}</em>
         </button>
       )}
-      {s.course === 'zh' && s.done[LESSONS.zh[0].id] && (
+      {s.done[LESSONS[s.course][0].id] && (
         <button className="rv-banner ex-banner" onClick={onExam}>
           <Star size={30} />
-          <span>{t(lang, 'examBanner')}</span>
+          <span>{t(lang, s.course === 'zh' ? 'examBanner' : 'examBannerEn')}</span>
           <em>{t(lang, 'go')}</em>
         </button>
       )}

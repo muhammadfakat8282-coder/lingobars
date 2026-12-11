@@ -4,7 +4,7 @@ import { t, tr } from '../i18n'
 import { sfx } from '../speech'
 import { useStore } from '../store'
 import { COURSES } from '../course'
-import { EXAM_LEVELS, SECTION_NAME, maxScore, passScore, planOf, promptOf, scoreExam, sectionsOf, type Answer, type Exam as ExamT } from '../exam'
+import { SECTION_NAME, examLevels, maxScore, passScore, planOf, promptOf, scoreExam, scoreKey, secLabel, sectionsOf, type Answer, type Exam as ExamT } from '../exam'
 import { VIEWS } from '../exercises/views'
 import { Close, Gem } from '../components/Icons'
 import { Mascot } from '../components/Mascot'
@@ -12,8 +12,8 @@ import { Tx } from '../components/Tx'
 
 const mmss = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
 
-/** The four levels: format, best score, start. */
-export function ExamHub({ onStart, onBack }: { onStart: (level: number) => void; onBack: () => void }) {
+/** The course's levels: format, best score, start. */
+export function ExamHub({ onStart, onBack }: { onStart: (level: string) => void; onBack: () => void }) {
   const s = useStore()
   const lang = s.ui!
   return (
@@ -24,29 +24,29 @@ export function ExamHub({ onStart, onBack }: { onStart: (level: number) => void;
       <div className="rv-card">
         <Mascot size={86} mood="happy" />
         <div className="rv-tx">
-          <h2>{t(lang, 'examT')}</h2>
+          <h2>{t(lang, s.course === 'zh' ? 'examT' : 'examTEn')}</h2>
           <p>{t(lang, 'examTx')}</p>
         </div>
       </div>
       <div className="exam-levels">
-        {EXAM_LEVELS.map((lv) => {
+        {examLevels(s.course).map((lv) => {
           const p = planOf(lv)
           const n = p.listen + p.read + p.write
-          const best = s.exams?.[lv]
+          const best = s.exams?.[scoreKey(lv)]
           const max = maxScore(lv)
-          const first = COURSES.zh.units.find((u) => u.level === `HSK ${lv}`)?.lessons[0]
+          const first = COURSES[s.course].units.find((u) => u.level === lv)?.lessons[0]
           const started = !!first && !!s.done[first.id]
           return (
             <section key={lv} className={`exam-lv ${best !== undefined && best >= passScore(lv) ? 'passed' : ''}`}>
               <header>
-                <b>HSK {lv}</b>
+                <b>{lv}</b>
                 {best !== undefined && (
                   <span className="best">
                     {t(lang, 'bestScore')}: <b>{best}</b>/{max}
                   </span>
                 )}
               </header>
-              <p className="secs">{sectionsOf(lv).map((sec) => `${SECTION_NAME[sec].zh} ${tr(lang, SECTION_NAME[sec].tr)}`).join(' · ')}</p>
+              <p className="secs">{sectionsOf(lv).map((sec) => secLabel(sec, s.course, lang)).join(' · ')}</p>
               <p className="meta">
                 {n} {t(lang, 'questions')} · {p.minutes} {t(lang, 'minutes')} · {t(lang, 'passMark')}: {passScore(lv)}/{max}
               </p>
@@ -134,7 +134,7 @@ export function ExamRun({ exam, lang, onExit, onDone }: { exam: ExamT; lang: UiL
         </span>
       </header>
       <div className="exam-sec">
-        <b>HSK {exam.level}</b> · {SECTION_NAME[item.sec].zh} {tr(lang, SECTION_NAME[item.sec].tr)} · {inSec}/{secIdx.length}
+        <b>{exam.level}</b> · {secLabel(item.sec, exam.course, lang)} · {inSec}/{secIdx.length}
       </div>
 
       <main className="lx-body" key={pos}>
@@ -189,9 +189,7 @@ export function ExamResult({ exam, answers, timeUp, xp, lang, onRetry, onBack }:
       <div className="ex-secs">
         {sc.bySec.map((b) => (
           <div key={b.sec} className="ex-secrow">
-            <span>
-              {SECTION_NAME[b.sec].zh} {tr(lang, SECTION_NAME[b.sec].tr)}
-            </span>
+            <span>{secLabel(b.sec, exam.course, lang)}</span>
             <div className="bar">
               <i style={{ width: `${Math.max(b.score, 2)}%` }} />
             </div>
@@ -213,7 +211,7 @@ export function ExamResult({ exam, answers, timeUp, xp, lang, onRetry, onBack }:
           <ul>
             {wrong.map(({ it, a }, i) => (
               <li key={i}>
-                <small>{SECTION_NAME[it.sec].zh}</small>
+                <small>{SECTION_NAME[it.sec][exam.course]}</small>
                 <span className="q">
                   <Tx s={promptOf(it.ex, lang)} />
                 </span>

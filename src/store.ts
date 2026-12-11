@@ -20,7 +20,7 @@ export type State = {
   course: CourseId
   /** Show pinyin over Chinese characters. */
   py: boolean
-  /** HSK practice tests: best score by level. */
+  /** Practice tests: best score by level ('1'…'4' for HSK, 'A1'… for English). */
   exams: Record<string, number>
 }
 
@@ -121,7 +121,7 @@ export const placeAt = (ids: string[], words: string[], xp: number) =>
   })
 
 /** A finished practice test: XP, and the best score of its level. */
-export const finishExam = (level: number, score: number, xp: number) =>
+export const finishExam = (level: string, score: number, xp: number) =>
   set((s) => ({ ...credit(s, xp), exams: { ...s.exams, [level]: Math.max(s.exams?.[level] ?? 0, score) } }))
 
 /** Words learnt before reviews existed have no card yet: treat them as due. */

@@ -1,35 +1,46 @@
-import type { Ex, L } from './types'
+import type { CourseId, Ex, L } from './types'
 import { COURSES } from './course'
+import { levelsOf } from './jump'
 
 /**
- * HSK practice test. Questions are drawn from the course's own exercises of
- * one HSK level, so every item is hand-made and checked; the test mixes them
- * into the real exam's sections, gives no feedback until the end, and scores
- * each section out of 100 as HSK does.
+ * Practice tests: HSK 1–4 for Chinese, A1–C1 for English. Questions are drawn
+ * from the course's own exercises of one level, so every item is hand-made and
+ * checked; the test groups them into sections (listening, reading, writing),
+ * gives no feedback until the end, and scores each section out of 100.
  */
 export type Section = 'listen' | 'read' | 'write'
 export type ExamItem = { sec: Section; ex: Ex }
-export type Exam = { level: number; items: ExamItem[]; minutes: number }
+export type Exam = { course: CourseId; level: string; items: ExamItem[]; minutes: number }
 
-export const EXAM_LEVELS = [1, 2, 3, 4] as const
-export const SECTION_NAME: Record<Section, { zh: string; tr: L }> = {
-  listen: { zh: '听力', tr: { tg: 'Шунидан', ru: 'Аудирование' } },
-  read: { zh: '阅读', tr: { tg: 'Хондан', ru: 'Чтение' } },
-  write: { zh: '书写', tr: { tg: 'Навиштан', ru: 'Письмо' } },
+export const examLevels = (c: CourseId) => levelsOf(c)
+export const SECTION_NAME: Record<Section, { zh: string; en: string; tr: L }> = {
+  listen: { zh: '听力', en: 'Listening', tr: { tg: 'Шунидан', ru: 'Аудирование' } },
+  read: { zh: '阅读', en: 'Reading', tr: { tg: 'Хондан', ru: 'Чтение' } },
+  write: { zh: '书写', en: 'Writing', tr: { tg: 'Навиштан', ru: 'Письмо' } },
 }
+/** A section's name in the course language, then in the learner's. */
+export const secLabel = (sec: Section, c: CourseId, lang: 'tg' | 'ru') => `${SECTION_NAME[sec][c]} ${SECTION_NAME[sec].tr[lang]}`
 
+type Plan = { listen: number; read: number; write: number; minutes: number }
 /** Questions per section, and the time limit, by level. HSK 1–2 have no writing part. */
-const PLAN: Record<number, { listen: number; read: number; write: number; minutes: number }> = {
-  1: { listen: 10, read: 10, write: 0, minutes: 12 },
-  2: { listen: 12, read: 12, write: 0, minutes: 15 },
-  3: { listen: 12, read: 12, write: 6, minutes: 22 },
-  4: { listen: 14, read: 14, write: 8, minutes: 28 },
+const PLAN: Record<string, Plan> = {
+  'HSK 1': { listen: 10, read: 10, write: 0, minutes: 12 },
+  'HSK 2': { listen: 12, read: 12, write: 0, minutes: 15 },
+  'HSK 3': { listen: 12, read: 12, write: 6, minutes: 22 },
+  'HSK 4': { listen: 14, read: 14, write: 8, minutes: 28 },
+  A1: { listen: 10, read: 10, write: 5, minutes: 15 },
+  A2: { listen: 10, read: 12, write: 6, minutes: 18 },
+  B1: { listen: 12, read: 12, write: 6, minutes: 20 },
+  B2: { listen: 12, read: 14, write: 7, minutes: 24 },
+  C1: { listen: 14, read: 14, write: 8, minutes: 28 },
 }
-export const planOf = (level: number) => PLAN[level]
-export const sectionsOf = (level: number): Section[] => (PLAN[level].write ? ['listen', 'read', 'write'] : ['listen', 'read'])
-export const maxScore = (level: number) => sectionsOf(level).length * 100
-/** HSK passes at 60% of the total. */
-export const passScore = (level: number) => maxScore(level) * 0.6
+export const planOf = (level: string) => PLAN[level]
+export const sectionsOf = (level: string): Section[] => (PLAN[level].write ? ['listen', 'read', 'write'] : ['listen', 'read'])
+export const maxScore = (level: string) => sectionsOf(level).length * 100
+/** A pass is 60% of the total, as in HSK. */
+export const passScore = (level: string) => maxScore(level) * 0.6
+/** Where the best score is kept: '1'…'4' for HSK (as before), 'A1'… for English. */
+export const scoreKey = (level: string) => level.replace('HSK ', '')
 
 const shuffle = <T,>(a: T[]) => {
   const b = [...a]
@@ -40,11 +51,9 @@ const shuffle = <T,>(a: T[]) => {
   return b
 }
 
-const poolOf = (level: number) => COURSES.zh.units.filter((u) => u.level === `HSK ${level}`).flatMap((u) => u.lessons.flatMap((l) => l.ex))
-
 /** Take n items from the pools in turn, so each kind of question appears. */
 const mixFrom = (pools: Ex[][], n: number) => {
-  const ps = pools.map((p) => shuffle(p))
+  const ps = pools.filter((p) => p.length).map((p) => shuffle(p))
   const out: Ex[] = []
   for (let i = 0; out.length < n && ps.some((p) => p.length); i++) {
     const p = ps[i % ps.length]
@@ -53,15 +62,24 @@ const mixFrom = (pools: Ex[][], n: number) => {
   return out
 }
 
-export const makeExam = (level: number): Exam => {
+/** Hear a word of the level and choose its meaning; the wrong options are other words of the level. */
+const hearWord = (cards: Extract<Ex, { k: 'new' }>[]): Ex[] => {
+  const words = cards.filter((c) => !c.en.includes(' ') && !c.en.includes('→'))
+  return words.map((w) => {
+    const others = shuffle(words.filter((o) => o.tr.tg !== w.tr.tg && o.tr.ru !== w.tr.ru)).slice(0, 2)
+    const opts = shuffle([w, ...others])
+    return { k: 'choose', en: w.en, opts: opts.map((o) => o.tr), ans: opts.indexOf(w), hide: true } as Ex
+  })
+}
+
+export const makeExam = (course: CourseId, level: string): Exam => {
   const plan = PLAN[level]
-  const all = poolOf(level)
+  const all = COURSES[course].units.filter((u) => u.level === level).flatMap((u) => u.lessons.flatMap((l) => l.ex))
   const of = <K extends Ex['k']>(k: K) => all.filter((e): e is Extract<Ex, { k: K }> => e.k === k)
+  const hidden = <T extends Ex>(e: T) => ({ ...e, hide: true as const })
   // Listening: hear a word and choose its meaning, hear a line and choose the reply, write down what was heard.
-  const listen = mixFrom(
-    [of('choose').map((e) => ({ ...e, hide: true as const })), of('reply').map((e) => ({ ...e, hide: true as const })), of('listen')],
-    plan.listen,
-  )
+  const words = of('choose').length >= 10 ? of('choose').map(hidden) : hearWord(of('new'))
+  const listen = mixFrom([words, of('reply').map(hidden), of('listen')], plan.listen)
   // Reading: fill the gap in a sentence, find the word for a meaning.
   const read = mixFrom([of('fill'), of('pick'), of('fill')], plan.read)
   // Writing: put the words of a sentence in order.
@@ -71,7 +89,7 @@ export const makeExam = (level: number): Exam => {
     ...read.map((ex) => ({ sec: 'read' as const, ex })),
     ...write.map((ex) => ({ sec: 'write' as const, ex })),
   ]
-  return { level, items, minutes: plan.minutes }
+  return { course, level, items, minutes: plan.minutes }
 }
 
 /** One answer: right or wrong, with what to show in the review of mistakes. */

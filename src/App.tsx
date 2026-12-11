@@ -9,7 +9,7 @@ import { Lesson, type Outcome } from './screens/Lesson'
 import { Onboarding, Path, Profile, Results, TopStats } from './screens/Screens'
 import { Talk } from './screens/Cloud'
 import { ExamHub, ExamResult, ExamRun } from './screens/Exam'
-import { makeExam, scoreExam, type Answer, type Exam } from './exam'
+import { makeExam, scoreExam, scoreKey, type Answer, type Exam } from './exam'
 import { JUMP_HEARTS, makeJump, type Jump } from './jump'
 import { Stories, StoryReader } from './screens/Stories'
 import type { Story } from './course/stories'
@@ -75,7 +75,7 @@ export default function App() {
         exam={exam}
         lang={lang}
         {...examEnd}
-        onRetry={() => (setExamEnd(null), setExam(makeExam(exam.level)))}
+        onRetry={() => (setExamEnd(null), setExam(makeExam(exam.course, exam.level)))}
         onBack={() => (setExamEnd(null), setExam(null))}
       />
     )
@@ -90,7 +90,7 @@ export default function App() {
         onDone={(answers, timeUp) => {
           const sc = scoreExam(exam, answers)
           const xp = 10 + (sc.pass ? 10 : 0)
-          finishExam(exam.level, sc.total, xp)
+          finishExam(scoreKey(exam.level), sc.total, xp)
           markActive()
           setExamEnd({ answers, timeUp, xp })
         }}
@@ -168,7 +168,7 @@ export default function App() {
           <TopStats />
         </header>
         <main className="content">
-          {view === 'learn' && (hub && s.course === 'zh' ? <ExamHub onStart={(lv) => (setRun((r) => r + 1), setExam(makeExam(lv)))} onBack={() => setHub(false)} /> : <Path onStart={startLesson} onReview={() => startReview()} onExam={() => setHub(true)} onJump={startJump} />)}
+          {view === 'learn' && (hub ? <ExamHub onStart={(lv) => (setRun((r) => r + 1), setExam(makeExam(s.course, lv)))} onBack={() => setHub(false)} /> : <Path onStart={startLesson} onReview={() => startReview()} onExam={() => setHub(true)} onJump={startJump} />)}
           {view === 'words' && <Words onPractice={() => startReview()} onStart={startLesson} onPracticeWords={startReview} />}
           {view === 'stories' && <Stories onOpen={setStory} />}
           {view === 'talk' && <Talk onAccount={() => setTab('me')} />}
