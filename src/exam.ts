@@ -3,7 +3,7 @@ import { COURSES } from './course'
 import { levelsOf } from './jump'
 
 /**
- * Practice tests: HSK 1–4 for Chinese, A1–C1 for English. Questions are drawn
+ * Practice tests: HSK 1–6 for Chinese, A1–C1 for English. Questions are drawn
  * from the course's own exercises of one level, so every item is hand-made and
  * checked; the test groups them into sections (listening, reading, writing),
  * gives no feedback until the end, and scores each section out of 100.
@@ -29,6 +29,7 @@ const PLAN: Record<string, Plan> = {
   'HSK 3': { listen: 12, read: 12, write: 6, minutes: 22 },
   'HSK 4': { listen: 14, read: 14, write: 8, minutes: 28 },
   'HSK 5': { listen: 16, read: 16, write: 8, minutes: 32 },
+  'HSK 6': { listen: 18, read: 18, write: 10, minutes: 40 },
   A1: { listen: 10, read: 10, write: 5, minutes: 15 },
   A2: { listen: 10, read: 12, write: 6, minutes: 18 },
   B1: { listen: 12, read: 12, write: 6, minutes: 20 },
