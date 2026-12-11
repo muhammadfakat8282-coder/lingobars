@@ -13,6 +13,7 @@ import { makeExam, scoreExam, scoreKey, type Answer, type Exam } from './exam'
 import { JUMP_HEARTS, makeJump, type Jump } from './jump'
 import { Stories, StoryReader } from './screens/Stories'
 import { Premium } from './screens/Premium'
+import { refreshPremium } from './premium'
 import type { Story } from './course/stories'
 import './cloud'
 import { Book, Cards, Chat, Scroll, User } from './components/Icons'
@@ -31,7 +32,19 @@ export default function App() {
   const [exam, setExam] = useState<Exam | null>(null)
   const [examEnd, setExamEnd] = useState<{ answers: (Answer | undefined)[]; timeUp: boolean; xp: number } | null>(null)
   // The Premium page, opened from the profile or from a test that needs Premium to retake.
-  const [prem, setPrem] = useState(false)
+  // Back from Alif's payment form (?paid=…): open the Premium page and check a few times until the payment lands.
+  const [prem, setPrem] = useState(() => new URLSearchParams(location.search).has('paid'))
+  const [checking, setChecking] = useState<'wait' | 'late' | undefined>(() => (new URLSearchParams(location.search).has('paid') ? 'wait' : undefined))
+  useEffect(() => {
+    if (checking !== 'wait') return
+    history.replaceState(null, '', location.pathname)
+    let n = 0
+    const id = setInterval(() => {
+      refreshPremium()
+      if (++n >= 20) (clearInterval(id), setChecking('late'))
+    }, 3000)
+    return () => clearInterval(id)
+  }, [checking])
   // During a review: which word each exercise tests, and how each word went (first answer counts).
   const review = useRef<{ keys: (string | null)[]; results: Record<string, boolean> } | null>(null)
 
@@ -171,7 +184,7 @@ export default function App() {
           <TopStats />
         </header>
         <main className="content">
-          {prem && <Premium onBack={() => setPrem(false)} />}
+          {prem && <Premium checking={checking} onBack={() => (setPrem(false), setChecking(undefined))} />}
           {!prem && view === 'learn' && (hub ? <ExamHub onStart={(lv) => (setRun((r) => r + 1), setExam(makeExam(s.course, lv)))} onBack={() => setHub(false)} onPremium={() => setPrem(true)} /> : <Path onStart={startLesson} onReview={() => startReview()} onExam={() => setHub(true)} onJump={startJump} />)}
           {!prem && view === 'words' && <Words onPractice={() => startReview()} onStart={startLesson} onPracticeWords={startReview} />}
           {!prem && view === 'stories' && <Stories onOpen={setStory} />}

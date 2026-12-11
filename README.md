@@ -120,6 +120,8 @@ Free: every lesson, review, story and word list. Premium (planned): unlimited re
 - Who has Premium: the `premium` table (`supabase/migrations/0005_premium.sql`), one row per account with an end date. A learner can read only their own row and cannot write it, so nobody can give themselves Premium. The app keeps the end date on the device, so Premium also works offline. Code: `src/premium.ts`, `src/screens/Premium.tsx`.
 - Give Premium by hand (a gift, a school), in Supabase → SQL Editor: `select public.grant_premium('learner@example.com', 30);` adds 30 days. A payment provider will later call the same table from a webhook.
 - The Bars chat function reads the same table for the higher daily limit (`BARS_PREMIUM_LIMIT`, default 100).
+- Paying: Alif Acquiring (WebCheckout), with Korti Milli, Alif Mobi, Visa or Mastercard; 25 somoni a month or 199 a year. The learner picks a plan and a way to pay on the Premium page and is sent to Alif's form; Alif notifies `supabase/functions/alif-pay`, which checks the signature, asks Alif for the order's status itself, and only then marks the order paid and adds 30 or 365 days (once, however often Alif repeats the notification). Orders: the `payments` table (`supabase/migrations/0006_payments.sql`).
+- To turn payments on: get a merchant terminal from Alif (business acquiring), put `ALIF_TERMINAL_ID` and `ALIF_TERMINAL_PASSWORD` in Supabase → Edge Functions → Secrets (test terminal first; add `ALIF_LIVE=1` for real money), then set `ALIF_ON` (and, to lock test retakes, `PAYWALL_ON`) in `src/config.ts`. The price charged is set in the function; keep `PREMIUM_PRICE` the same. Payments in the web app only: Apple and Google require their own billing inside store apps.
 
 ## Daily reminder
 

@@ -1,8 +1,9 @@
+import { useState } from 'react'
 import { t, type Key } from '../i18n'
 import { useStore } from '../store'
 import { useSession } from '../cloud'
-import { usePremium } from '../premium'
-import { AI_CHAT_ON, PAYWALL_ON, PREMIUM_PRICE } from '../config'
+import { startPay, usePremium, type Gate, type Plan } from '../premium'
+import { AI_CHAT_ON, ALIF_ON, PAYWALL_ON, PREMIUM_PRICE } from '../config'
 import { Mascot } from '../components/Mascot'
 import { Check, Gem } from '../components/Icons'
 
@@ -10,11 +11,27 @@ import { Check, Gem } from '../components/Icons'
 type Cell = true | null | number | Key
 type Row = { k: Key; free: Cell; prem: Cell; soon?: boolean }
 
-/** What Premium gives, its price, and (once payment is ready) the way to buy it. */
-export function Premium({ onBack }: { onBack: () => void }) {
+const GATES: [Gate, string][] = [
+  ['korti_milli', 'Корти миллӣ'],
+  ['wallet', 'Alif Mobi'],
+  ['visa', 'Visa'],
+  ['mastercard', 'Mastercard'],
+]
+
+/** What Premium gives, its price and the way to buy it. `checking`: back from Alif, waiting for the payment to land. */
+export function Premium({ onBack, checking }: { onBack: () => void; checking?: 'wait' | 'late' }) {
   const lang = useStore().ui!
   const session = useSession()
   const p = usePremium()
+  const [plan, setPlan] = useState<Plan>('year')
+  const [gate, setGate] = useState<Gate>('korti_milli')
+  const [busy, setBusy] = useState(false)
+  const [err, setErr] = useState(false)
+  const pay = () => {
+    setBusy(true)
+    setErr(false)
+    startPay(plan, gate).catch(() => (setBusy(false), setErr(true)))
+  }
   const rows: Row[] = [
     { k: 'premF1', free: true, prem: true },
     { k: 'premF2', free: 'premOnce', prem: 'premUnlimited' },
@@ -42,7 +59,8 @@ export function Premium({ onBack }: { onBack: () => void }) {
           <Gem size={20} /> {t(lang, 'premActive')} {p.until.toLocaleDateString(lang === 'ru' ? 'ru-RU' : 'tg-TJ')}
         </p>
       )}
-      {!PAYWALL_ON && !p.active && <p className="prem-note">{t(lang, 'premSoon')}</p>}
+      {checking && !p.active && <p className="prem-note">{t(lang, checking === 'wait' ? 'payChecking' : 'payLate')}</p>}
+      {!checking && !ALIF_ON && !PAYWALL_ON && !p.active && <p className="prem-note">{t(lang, 'premSoon')}</p>}
       <table className="prem-tbl">
         <thead>
           <tr>
@@ -67,20 +85,39 @@ export function Premium({ onBack }: { onBack: () => void }) {
       {!p.active && (
         <>
           <div className="prem-plans">
-            <div className="plan">
+            <button className="plan" aria-pressed={ALIF_ON && plan === 'month'} disabled={!ALIF_ON} onClick={() => setPlan('month')}>
               <b>{PREMIUM_PRICE.month}</b>
               <small>{t(lang, 'perMonth')}</small>
-            </div>
-            <div className="plan best">
+            </button>
+            <button className="plan best" aria-pressed={ALIF_ON && plan === 'year'} disabled={!ALIF_ON} onClick={() => setPlan('year')}>
               <em>{t(lang, 'yearSave')}</em>
               <b>{PREMIUM_PRICE.year}</b>
               <small>{t(lang, 'perYear')}</small>
-            </div>
+            </button>
           </div>
+          {ALIF_ON && (
+            <>
+              <h3 className="pay-h">{t(lang, 'payWith')}</h3>
+              <div className="pay-gates">
+                {GATES.map(([g, name]) => (
+                  <button key={g} aria-pressed={gate === g} onClick={() => setGate(g)}>
+                    {name}
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
           {!session && <p className="hint">{t(lang, 'premNeedAcc')}</p>}
-          <button className="btn primary" disabled>
-            {t(lang, 'premPay')}
-          </button>
+          {err && <p className="warn">{t(lang, 'payError')}</p>}
+          {ALIF_ON ? (
+            <button className="btn primary" disabled={!session || busy} onClick={pay}>
+              {t(lang, 'premPayNow')} · {PREMIUM_PRICE[plan]} {t(lang, 'somoni')}
+            </button>
+          ) : (
+            <button className="btn primary" disabled>
+              {t(lang, 'premPay')}
+            </button>
+          )}
         </>
       )}
     </div>

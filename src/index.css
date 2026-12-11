@@ -571,3 +571,10 @@ button.flag:hover { background: var(--line) }
 .prem-card b { color: var(--ink); font-size: 17px }
 .prem-card small { color: var(--soft) }
 .prem-card i { font-style: normal; font-size: 26px }
+.prem-plans .plan { font: inherit; color: inherit; background: var(--bg); cursor: pointer }
+.prem-plans .plan:disabled { cursor: default; opacity: 1 }
+.prem-plans .plan[aria-pressed=true] { border-color: var(--violet); background: color-mix(in srgb, var(--violet) 8%, var(--bg)); box-shadow: 0 0 0 2px var(--violet) }
+.pay-h { margin: 4px 0 -6px; font-size: 15px; color: var(--soft) }
+.pay-gates { display: grid; grid-template-columns: 1fr 1fr; gap: 8px }
+.pay-gates button { min-height: 44px; border: 2px solid var(--line); border-radius: 14px; background: var(--bg); font: inherit; font-weight: 700; color: var(--ink); cursor: pointer }
+.pay-gates button[aria-pressed=true] { border-color: var(--teal); background: var(--teal-l); color: var(--teal-d) }
