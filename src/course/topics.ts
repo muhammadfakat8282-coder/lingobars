@@ -14,6 +14,7 @@ import { TOPICS_13 } from './topics_m'
 import { ZH_TOPICS_1 } from './zh_topics_a'
 import { ZH_TOPICS_2 } from './zh_topics_b'
 import { ZH_TOPICS_3 } from './zh_topics_c'
+import { ZH_TOPICS_4 } from './zh_topics_d'
 
 /** A word of a vocabulary topic, with an example sentence that shows it in use. */
 export type TWord = { en: string; pic: string; tr: L; ex: string; exTr: L }
@@ -362,7 +363,7 @@ const TOPICS_1: Topic[] = [
 export const TOPICS: Topic[] = [...TOPICS_1, ...TOPICS_2, ...TOPICS_3, ...TOPICS_4, ...TOPICS_5, ...TOPICS_6, ...TOPICS_7, ...TOPICS_8, ...TOPICS_9, ...TOPICS_10, ...TOPICS_11, ...TOPICS_12, ...TOPICS_13]
 /** Chinese topics: words written in characters, sentences with a space between words. Easiest first. */
 const lvOrder = (t: Topic) => Number(t.level.slice(4, 5))
-export const ZH_TOPICS: Topic[] = [...ZH_TOPICS_1, ...ZH_TOPICS_2, ...ZH_TOPICS_3].sort((a, b) => lvOrder(a) - lvOrder(b))
+export const ZH_TOPICS: Topic[] = [...ZH_TOPICS_1, ...ZH_TOPICS_2, ...ZH_TOPICS_3, ...ZH_TOPICS_4].sort((a, b) => lvOrder(a) - lvOrder(b))
 
 // ---- Lessons built from the word lists ----
 
