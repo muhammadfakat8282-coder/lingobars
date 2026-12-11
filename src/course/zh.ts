@@ -26,6 +26,7 @@ import { ZH_X } from './zh_x'
 import { ZH_Y } from './zh_y'
 import { ZH_Z } from './zh_z'
 import { ZH_ZA } from './zh_za'
+import { ZH_ZB } from './zh_zb'
 
 // Mandarin Chinese for Tajik and Russian speakers, HSK 1 (the 2025 word list: about 300 words).
 // Sentences are written with a space between words: the spaces make the word tiles and pick the
@@ -510,5 +511,6 @@ export const ZH: Course = {
     ...ZH_Y,
     ...ZH_Z,
     ...ZH_ZA,
+    ...ZH_ZB,
   ],
 }
