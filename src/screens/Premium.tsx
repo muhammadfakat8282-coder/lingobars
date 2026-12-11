@@ -3,7 +3,7 @@ import { t, type Key } from '../i18n'
 import { useStore } from '../store'
 import { useSession } from '../cloud'
 import { startPay, usePremium, type Gate, type Plan } from '../premium'
-import { AI_CHAT_ON, ALIF_ON, PAYWALL_ON, PREMIUM_PRICE } from '../config'
+import { ALIF_ON, PAYWALL_ON, PREMIUM_PRICE } from '../config'
 import { Mascot } from '../components/Mascot'
 import { Check, Gem } from '../components/Icons'
 
@@ -35,9 +35,8 @@ export function Premium({ onBack, checking }: { onBack: () => void; checking?: '
   const rows: Row[] = [
     { k: 'premF1', free: true, prem: true },
     { k: 'premF2', free: 'premOnce', prem: 'premUnlimited' },
-    ...(AI_CHAT_ON ? [{ k: 'premF3' as const, free: 30, prem: 100 }] : []),
     { k: 'premF4', free: 'premDaily', prem: 'premUnlimited' },
-    { k: 'premF5', free: null, prem: true, soon: true },
+    { k: 'premF6', free: 5, prem: 'premUnlimited' },
   ]
   const cell = (v: Cell) => (v === true ? <Check size={20} className="c-teal" /> : v === null ? '—' : typeof v === 'number' ? v : t(lang, v))
   return (

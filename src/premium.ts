@@ -61,6 +61,12 @@ export const usePremium = () => {
   return { active: active(), until: u ? new Date(u) : null }
 }
 
+/** Premium features are open: the learner has Premium, or nothing is locked yet. */
+export const usePremiumOpen = () => {
+  const p = usePremium()
+  return !PAYWALL_ON || p.active
+}
+
 /** Free learners take each level test once; Premium (or no paywall yet) retakes as often as wanted. */
 export const canTakeExam = (s: State, level: string) =>
   !PAYWALL_ON || active() || s.exams?.[scoreKey(level)] === undefined

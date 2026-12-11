@@ -16,8 +16,8 @@ export type Outcome = { xp: number; accuracy: number; seconds: number; words: st
 type Item = { uid: number; src: number; ex: Ex }
 
 
-/** `hearts`: how many mistakes end the lesson. `once`: a wrong answer does not come back (tests). */
-export function Lesson({ lesson, lang, onExit, onRetry, onDone, onAnswer, hearts: maxHearts = HEARTS, once = false }: { lesson: LessonT; lang: UiLang; onExit: () => void; onRetry: () => void; onDone: (o: Outcome) => void; onAnswer?: (src: number, ok: boolean) => void; hearts?: number; once?: boolean }) {
+/** `hearts`: how many mistakes end the lesson (Infinity: never). `once`: a wrong answer does not come back (tests). */
+export function Lesson({ lesson, lang, onExit, onRetry, onDone, onAnswer, hearts: maxHearts = HEARTS, once = false, onPremium }: { lesson: LessonT; lang: UiLang; onExit: () => void; onRetry: () => void; onDone: (o: Outcome) => void; onAnswer?: (src: number, ok: boolean) => void; hearts?: number; once?: boolean; onPremium?: () => void }) {
   const uid = useRef(0)
   const [queue, setQueue] = useState<Item[]>(() => lesson.ex.map((ex, src) => ({ uid: uid.current++, src, ex })))
   const [pos, setPos] = useState(0)
@@ -119,7 +119,7 @@ export function Lesson({ lesson, lang, onExit, onRetry, onDone, onAnswer, hearts
           {combo >= 3 && <span className="combo">×{combo}</span>}
         </div>
         <span className={`hearts ${fb && !fb.ok ? 'hit' : ''}`}>
-          <Heart size={26} /> {hearts}
+          <Heart size={26} /> {Number.isFinite(hearts) ? hearts : '∞'}
         </span>
       </header>
 
@@ -159,6 +159,11 @@ export function Lesson({ lesson, lang, onExit, onRetry, onDone, onAnswer, hearts
             <button className="btn primary" onClick={onRetry}>
               {t(lang, 'retry')}
             </button>
+            {onPremium && (
+              <button className="btn ghost" onClick={onPremium}>
+                💎 {t(lang, 'heartsPrem')}
+              </button>
+            )}
             <button className="btn ghost" onClick={onExit}>
               {t(lang, 'quit')}
             </button>

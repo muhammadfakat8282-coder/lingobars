@@ -111,27 +111,3 @@ export const signIn = (email: string, password: string) => sb!.auth.signInWithPa
 export const signOut = () => sb!.auth.signOut()
 export const resetPassword = (email: string) =>
   sb!.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname })
-
-export type ChatMsg = { role: 'user' | 'assistant'; content: string }
-
-/** Streams Bars's reply; calls onText with the text so far. */
-export const chat = async (ui: string, scene: string, messages: ChatMsg[], onText: (t: string) => void) => {
-  if (!sb || !session) throw new Error('auth')
-  const res = await fetch(`${SUPABASE_URL}/functions/v1/bars-chat`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session.access_token}`, apikey: SUPABASE_ANON_KEY },
-    body: JSON.stringify({ ui, scene, messages }),
-  })
-  if (res.status === 429) throw new Error('limit')
-  if (!res.ok || !res.body) throw new Error(res.status === 401 ? 'auth' : 'error')
-  const rd = res.body.getReader()
-  const dec = new TextDecoder()
-  let text = ''
-  for (;;) {
-    const { done, value } = await rd.read()
-    if (done) break
-    text += dec.decode(value, { stream: true })
-    onText(text)
-  }
-  return { text, remaining: Number(res.headers.get('X-Chat-Remaining') ?? NaN) }
-}

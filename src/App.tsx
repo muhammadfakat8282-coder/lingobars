@@ -7,22 +7,22 @@ import { markActive } from './reminder'
 import { Words } from './screens/Words'
 import { Lesson, type Outcome } from './screens/Lesson'
 import { Onboarding, Path, Profile, Results, TopStats } from './screens/Screens'
-import { Talk } from './screens/Cloud'
 import { ExamHub, ExamResult, ExamRun } from './screens/Exam'
 import { makeExam, scoreExam, scoreKey, sourceOf, type Answer, type Exam } from './exam'
 import { JUMP_HEARTS, makeJump, type Jump } from './jump'
 import { Stories, StoryReader } from './screens/Stories'
 import { Premium } from './screens/Premium'
-import { refreshPremium } from './premium'
+import { refreshPremium, usePremiumOpen } from './premium'
 import { addMisses, finishMisses, lessonRef, makeMisses, refOfEx, wordRef } from './mistakes'
 import type { Story } from './course/stories'
 import './cloud'
-import { Book, Cards, Chat, Scroll, User } from './components/Icons'
+import { Book, Cards, Scroll, User } from './components/Icons'
 
-type Tab = 'learn' | 'words' | 'stories' | 'talk' | 'me'
+type Tab = 'learn' | 'words' | 'stories' | 'me'
 
 export default function App() {
   const s = useStore()
+  const premOpen = usePremiumOpen()
   const [tab, setTab] = useState<Tab>('learn')
   const [lesson, setLesson] = useState<LessonT | null>(null)
   const [run, setRun] = useState(0)
@@ -163,7 +163,8 @@ export default function App() {
         lesson={lesson}
         lang={lang}
         onExit={() => setLesson(null)}
-        hearts={jump ? JUMP_HEARTS : undefined}
+        hearts={jump ? JUMP_HEARTS : premOpen ? Infinity : undefined}
+        onPremium={jump ? undefined : () => (setLesson(null), setPrem(true))}
         once={!!jump}
         onRetry={() => (jump ? startJump(jump.level) : misses.current ? startMisses() : review.current ? startReview(chosen.current ?? undefined) : setRun((r) => r + 1))}
         onAnswer={(src, ok) => {
@@ -200,12 +201,11 @@ export default function App() {
       />
     )
 
-  type TabDef = [Tab, typeof Book, 'tabLearn' | 'tabWords' | 'tabStories' | 'tabTalk' | 'tabMe']
+  type TabDef = [Tab, typeof Book, 'tabLearn' | 'tabWords' | 'tabStories' | 'tabMe']
   const ALL_TABS: TabDef[] = [
     ['learn', Book, 'tabLearn'],
     ['words', Cards, 'tabWords'],
     ['stories', Scroll, 'tabStories'],
-    ['talk', Chat, 'tabTalk'],
     ['me', User, 'tabMe'],
   ]
   const TABS = ALL_TABS
@@ -232,7 +232,6 @@ export default function App() {
           {!prem && view === 'learn' && (hub ? <ExamHub onStart={(lv) => (setRun((r) => r + 1), setExam(makeExam(s.course, lv)))} onBack={() => setHub(false)} onPremium={() => setPrem(true)} /> : <Path onStart={startLesson} onReview={() => startReview()} onExam={() => setHub(true)} onJump={startJump} onMistakes={startMisses} />)}
           {!prem && view === 'words' && <Words onPractice={() => startReview()} onStart={startLesson} onPracticeWords={startReview} onMistakes={startMisses} onPremium={() => setPrem(true)} />}
           {!prem && view === 'stories' && <Stories onOpen={setStory} />}
-          {!prem && view === 'talk' && <Talk onAccount={() => setTab('me')} />}
           {!prem && view === 'me' && <Profile onPremium={() => setPrem(true)} />}
         </main>
       </div>

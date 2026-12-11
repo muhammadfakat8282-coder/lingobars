@@ -7,7 +7,7 @@ Learn English with Bars the snow leopard. Interface in Tajik and Russian; Chines
 - Course: English A1, 2 units, 7 lessons (greetings, introductions, *to be*, countries, numbers, family, *have/has*)
 - Exercises: new word cards, grammar tips in the learner's language, meaning choice, English choice, sentence building, listening, fill the gap, matching, speaking (speech recognition)
 - **Pronunciation check, word by word**: each word of the sentence turns green (understood), orange (it sounded like another word; that word is shown) or red (not heard). The learner sees a score and one tip on the sound Tajik and Russian speakers most often get wrong in that word (th, w, ng, h, long ee, word endings, r), and can tap any word to hear it slowly. Contractions, numbers, hyphens and words that sound alike (to/two/too, there/their…) are not counted as mistakes. The words appear live while speaking.
-- Mistakes come back at the end of the lesson; 5 hearts per lesson
+- Mistakes come back at the end of the lesson; 5 hearts per lesson (unlimited with Premium)
 - XP, daily goal, streak, profile; interface language switch (Тоҷикӣ / Русский)
 - Installable PWA, works offline
 
@@ -114,20 +114,20 @@ The Stories tab (Ҳикояҳо) has 10 short illustrated stories (A1: 4, A2: 3,
 
 ## Premium
 
-Free: every lesson, review, story and word list. Premium (planned): unlimited retakes of the HSK and level tests (free learners take each test once), more messages to Bars a day (100 instead of 30), and later a review of one's own mistakes and offline lessons.
+Free: every lesson, review, story and word list, also offline. Premium: unlimited retakes of the HSK and level tests (free learners take each test once), practising one's mistakes as often as wanted (free: once a day) and unlimited hearts in lessons (free: 5).
 
-- Switch: `PAYWALL_ON` in `src/config.ts`. While it is `false` (today) nothing is locked; the Premium page (Profile → *Lingobars Premium*) says Premium is coming. Prices shown there: `PREMIUM_PRICE` in the same file.
+- Switch: `PAYWALL_ON` in `src/config.ts`, on. With it `false` nothing is locked. The Premium page is Profile → *Lingobars Premium*; until `ALIF_ON` its pay button says payment is coming. Prices shown there: `PREMIUM_PRICE` in the same file.
 - Who has Premium: the `premium` table (`supabase/migrations/0005_premium.sql`), one row per account with an end date. A learner can read only their own row and cannot write it, so nobody can give themselves Premium. The app keeps the end date on the device, so Premium also works offline. Code: `src/premium.ts`, `src/screens/Premium.tsx`.
 - Give Premium by hand (a gift, a school), in Supabase → SQL Editor: `select public.grant_premium('learner@example.com', 30);` adds 30 days. A payment provider will later call the same table from a webhook.
-- The Bars chat function reads the same table for the higher daily limit (`BARS_PREMIUM_LIMIT`, default 100).
+- The chat with Bars was taken out of the app; its function (`supabase/functions/bars-chat`) is still in the repository.
 - Paying: Alif Acquiring (WebCheckout), with Korti Milli, Alif Mobi, Visa or Mastercard; 25 somoni a month or 199 a year. The learner picks a plan and a way to pay on the Premium page and is sent to Alif's form; Alif notifies `supabase/functions/alif-pay`, which checks the signature, asks Alif for the order's status itself, and only then marks the order paid and adds 30 or 365 days (once, however often Alif repeats the notification). Orders: the `payments` table (`supabase/migrations/0006_payments.sql`).
-- To turn payments on: get a merchant terminal from Alif (business acquiring), put `ALIF_TERMINAL_ID` and `ALIF_TERMINAL_PASSWORD` in Supabase → Edge Functions → Secrets (test terminal first; add `ALIF_LIVE=1` for real money), then set `ALIF_ON` (and, to lock test retakes, `PAYWALL_ON`) in `src/config.ts`. The price charged is set in the function; keep `PREMIUM_PRICE` the same. Payments in the web app only: Apple and Google require their own billing inside store apps.
+- To turn payments on: get a merchant terminal from Alif (business acquiring), put `ALIF_TERMINAL_ID` and `ALIF_TERMINAL_PASSWORD` in Supabase → Edge Functions → Secrets (test terminal first; add `ALIF_LIVE=1` for real money), then set `ALIF_ON` in `src/config.ts`. The price charged is set in the function; keep `PREMIUM_PRICE` the same. Payments in the web app only: Apple and Google require their own billing inside store apps.
 
 ## My mistakes
 
 - Every exercise answered wrong is kept (`src/mistakes.ts`): in lessons, word reviews, placement tests and practice tests. The Words tab shows the list's size, and the path shows a banner once there are 3 or more.
 - A mistakes practice takes the 10 latest; what is answered right at the first try leaves the list, and fixed words also move up in their review boxes. The list syncs with the account.
-- Free learners practise their mistakes once a day once `PAYWALL_ON` is on; Premium as often as wanted.
+- Free learners practise their mistakes once a day; Premium as often as wanted.
 
 ## Emails
 
