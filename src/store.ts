@@ -30,14 +30,18 @@ export type State = {
   missDay: string
   /** Games: best score by game id. */
   games: Record<string, number>
+  /** XP earned each day: day number (see dayNum) -> XP. The last 120 days are kept. */
+  hist: Record<string, number>
 }
 
 export type Card = { b: number; due: number }
 
 const KEY = 'lingobars:v1'
-const fresh: State = { ui: null, goal: 10, xp: 0, done: {}, words: [], streak: 0, best: 0, lastDay: '', todayXp: 0, todayDay: '', srs: {}, remind: { on: false, time: '19:00' }, course: 'en', py: true, exams: {}, miss: {}, missAt: 0, missDay: '', games: {} }
+const fresh: State = { ui: null, goal: 10, xp: 0, done: {}, words: [], streak: 0, best: 0, lastDay: '', todayXp: 0, todayDay: '', srs: {}, remind: { on: false, time: '19:00' }, course: 'en', py: true, exams: {}, miss: {}, missAt: 0, missDay: '', games: {}, hist: {} }
 
 export const dayKey = (d = new Date()) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`
+/** Days since 1970 in local time: the unit of review due dates. */
+export const dayNum = (d = new Date()) => Math.floor((d.getTime() - d.getTimezoneOffset() * 6e4) / 864e5)
 const yesterday = () => dayKey(new Date(Date.now() - 864e5))
 
 const load = (): State => {
@@ -46,6 +50,8 @@ const load = (): State => {
     // A streak survives only if the last lesson was today or yesterday.
     if (s.lastDay !== dayKey() && s.lastDay !== yesterday()) s.streak = 0
     if (s.todayDay !== dayKey()) s.todayXp = 0
+    // Days before the history existed: today's XP is known.
+    if (!Object.keys(s.hist).length && s.todayXp) s.hist = { [dayNum()]: s.todayXp }
     return s
   } catch {
     return fresh
@@ -74,8 +80,6 @@ export const useStore = () =>
     () => state,
   )
 
-/** Days since 1970 in local time: the unit of review due dates. */
-export const dayNum = (d = new Date()) => Math.floor((d.getTime() - d.getTimezoneOffset() * 6e4) / 864e5)
 /** Days until the next review, by box. */
 const GAP = [1, 1, 2, 4, 7, 15, 30]
 export const MAX_BOX = GAP.length - 1
@@ -83,6 +87,10 @@ export const MAX_BOX = GAP.length - 1
 /** XP, streak and today's goal: shared by lessons and reviews. */
 const credit = (s: State, xp: number): Partial<State> => {
   const today = dayKey()
+  const d = dayNum()
+  const hist: Record<string, number> = {}
+  for (const k in s.hist) if (+k > d - 120) hist[k] = s.hist[k]
+  hist[d] = (hist[d] || 0) + xp
   const streak = s.lastDay === today ? s.streak : s.lastDay === yesterday() ? s.streak + 1 : 1
   return {
     xp: s.xp + xp,
@@ -91,6 +99,7 @@ const credit = (s: State, xp: number): Partial<State> => {
     lastDay: today,
     todayXp: (s.todayDay === today ? s.todayXp : 0) + xp,
     todayDay: today,
+    hist,
   }
 }
 

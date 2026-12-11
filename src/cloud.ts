@@ -20,7 +20,7 @@ type Row = {
   ui: State['ui']; goal: number; xp: number; done: Record<string, number>; words: string[]
   streak: number; best: number; last_day: string; today_xp: number; today_day: string
   srs?: State['srs']
-  prefs?: { course?: State['course']; py?: boolean; exams?: State['exams']; miss?: State['miss']; missAt?: number; missDay?: string; games?: State['games'] }
+  prefs?: { course?: State['course']; py?: boolean; exams?: State['exams']; miss?: State['miss']; missAt?: number; missDay?: string; games?: State['games']; hist?: State['hist'] }
 }
 const toRow = (s: State): Row => ({
   ui: s.ui, goal: s.goal, xp: s.xp, done: s.done, words: s.words, streak: s.streak, best: s.best,
@@ -28,7 +28,7 @@ const toRow = (s: State): Row => ({
   // Sent only once the database has the srs column (migration 0002), so older databases keep syncing.
   ...(hasSrs ? { srs: s.srs } : {}),
   // Likewise prefs, once migration 0004 has added the column.
-  ...(hasPrefs ? { prefs: { course: s.course, py: s.py, exams: s.exams, miss: s.miss, missAt: s.missAt, missDay: s.missDay, games: s.games } } : {}),
+  ...(hasPrefs ? { prefs: { course: s.course, py: s.py, exams: s.exams, miss: s.miss, missAt: s.missAt, missDay: s.missDay, games: s.games, hist: s.hist } } : {}),
 })
 let hasSrs = false
 let hasPrefs = false
@@ -49,6 +49,9 @@ const merge = (s: State, r: Row): Partial<State> => {
   for (const k in s.exams) exams[k] = Math.max(exams[k] || 0, s.exams[k])
   const games = { ...p.games }
   for (const k in s.games) games[k] = Math.max(games[k] || 0, s.games[k])
+  // Per day, the larger XP (one device's day is part of the other's when both synced).
+  const hist = { ...p.hist }
+  for (const k in s.hist) hist[k] = Math.max(hist[k] || 0, s.hist[k])
   const done = { ...r.done }
   for (const k in s.done) done[k] = Math.max(done[k] || 0, s.done[k])
   const newer = (r.last_day || '') > (s.lastDay || '') ? 'r' : 's'
@@ -62,6 +65,7 @@ const merge = (s: State, r: Row): Partial<State> => {
     srs: mergeSrs(s.srs, r.srs || {}),
     exams,
     games,
+    hist,
     ...mergeMiss(s, p),
     ...(p.missDay === dayKey() ? { missDay: p.missDay } : {}),
     ...(blank && p.course ? { course: p.course, py: p.py ?? s.py } : {}),

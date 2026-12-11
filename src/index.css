@@ -627,3 +627,49 @@ button.flag:hover { background: var(--line) }
 .g-tile .zh { font-size: 24px }
 .rain-word .zh { font-size: 34px }
 .g-reveal .zh { font-size: 40px }
+/* Stats */
+.stat-page { padding-bottom: 30px; position: relative }
+.stat-page .back { width: auto; padding-inline: 4px; margin-bottom: 6px }
+.stats-card { border-color: color-mix(in srgb, var(--teal) 40%, var(--line)); background: linear-gradient(135deg, color-mix(in srgb, var(--teal) 12%, var(--bg)), var(--bg)); color: var(--teal-d); margin-bottom: 12px }
+.stats-card .sc-ic { flex: 0 0 auto; font-size: 26px }
+.st-lock { position: sticky; top: 90px; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; padding: 18px; margin-bottom: -150px; border-radius: 20px; border: 2px solid color-mix(in srgb, var(--violet) 40%, var(--line)); background: var(--bg); color: var(--violet); box-shadow: 0 10px 30px rgb(0 0 0 / .12) }
+.st-lock p { margin: 0; color: var(--ink); font-weight: 600 }
+.st-lock .btn { width: auto; padding-inline: 30px }
+.st-blur { filter: blur(5px); pointer-events: none; user-select: none; padding-top: 160px }
+.st-box { border: 2px solid var(--line); border-radius: 20px; padding: 16px; margin-bottom: 14px }
+.st-box h3 { margin: 0 0 12px; font-size: 18px }
+.st-box h4 { margin: 16px 0 8px; font-size: 16px }
+.st-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px }
+.st-sum { text-align: end; color: var(--soft) }
+.st-sum b { font-size: 24px; color: var(--ink) }
+.st-sum small { display: block; font-size: 13px }
+.st-sum .up { color: var(--teal-d) }
+.st-sum .down { color: var(--soft) }
+.st-note { color: var(--soft); font-size: 14px; margin: 10px 0 0 }
+.xp-chart { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; height: 170px; border-bottom: 1px solid var(--line) }
+.xp-col { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 4px; background: none; border: 0; padding: 0; font: inherit; color: var(--soft); cursor: pointer; position: relative; height: 100%; padding-bottom: 22px }
+.xp-col small { position: absolute; bottom: 2px; font-size: 12px }
+.xp-col.on small { color: var(--ink); font-weight: 700 }
+.xp-bar { width: 60%; max-width: 30px; min-height: 2px; background: var(--teal); border-radius: 4px 4px 0 0 }
+.xp-col.on .xp-bar { background: var(--teal-d) }
+.xp-val { font-size: 13px; font-weight: 700; color: var(--ink); min-height: 16px }
+.mem-bar { display: flex; gap: 2px; height: 18px; border-radius: 6px; overflow: hidden }
+.mem-bar span { min-width: 4px }
+.m1 { background: color-mix(in srgb, var(--teal) 30%, var(--bg)) }
+.m2 { background: color-mix(in srgb, var(--teal) 62%, var(--bg)) }
+.m3 { background: var(--teal) }
+.mem-legend { list-style: none; padding: 0; margin: 10px 0 0; display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; color: var(--soft) }
+.mem-legend li { display: flex; align-items: center; gap: 6px }
+.mem-legend i { width: 12px; height: 12px; border-radius: 3px }
+.mem-legend b { color: var(--ink) }
+.weak-list { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px }
+.weak { padding: 6px 12px; border-radius: 12px; border: 1.5px solid var(--line); font-weight: 600 }
+.weak small { color: var(--soft); font-weight: 400 }
+.st-box .btn.sm { width: auto; padding-inline: 20px }
+.lv-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px }
+.lv-list li { display: grid; grid-template-columns: 56px 1fr 42px; align-items: center; gap: 10px; font-size: 14px }
+.lv-name { font-weight: 700 }
+.lv-track { height: 10px; border-radius: 6px; background: var(--card); overflow: hidden }
+.lv-track span { display: block; height: 100%; background: var(--teal); border-radius: 6px }
+.lv-list b { text-align: end }
+.lv-exam { grid-column: 2 / 4; color: var(--soft); margin-top: -6px }

@@ -12,6 +12,7 @@ import { levelsOf } from '../jump'
 import type { Outcome } from './Lesson'
 import { AccountCard, AuthBox } from './Cloud'
 import { PremiumCard } from './Premium'
+import { StatsCard } from './Stats'
 import { cloudOn, useSession } from '../cloud'
 import { disableReminder, enableReminder, needsInstall, pushSupported } from '../reminder'
 
@@ -256,7 +257,7 @@ export function Results({ o, lang, onNext }: { o: Outcome; lang: UiLang; onNext:
   )
 }
 
-export function Profile({ onPremium }: { onPremium: () => void }) {
+export function Profile({ onPremium, onStats }: { onPremium: () => void; onStats: () => void }) {
   const s = useStore()
   const lang = s.ui!
   const course = COURSES[s.course]
@@ -298,6 +299,7 @@ export function Profile({ onPremium }: { onPremium: () => void }) {
           <small>{t(lang, 'wordsLearned')}</small>
         </div>
       </div>
+      <StatsCard onOpen={onStats} />
       <PremiumCard onOpen={onPremium} />
       <AccountCard />
       <ReminderCard />

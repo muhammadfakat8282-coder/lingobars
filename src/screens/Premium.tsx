@@ -38,6 +38,7 @@ export function Premium({ onBack, checking }: { onBack: () => void; checking?: '
     { k: 'premF2', free: 'premOnce', prem: 'premUnlimited' },
     { k: 'premF4', free: 'premDaily', prem: 'premUnlimited' },
     { k: 'premF6', free: 5, prem: 'premUnlimited' },
+    { k: 'premF8', free: null, prem: true },
   ]
   const cell = (v: Cell) => (v === true ? <Check size={20} className="c-teal" /> : v === null ? '—' : typeof v === 'number' ? v : t(lang, v))
   return (

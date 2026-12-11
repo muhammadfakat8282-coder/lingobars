@@ -12,6 +12,7 @@ import { makeExam, scoreExam, scoreKey, sourceOf, type Answer, type Exam } from 
 import { JUMP_HEARTS, makeJump, type Jump } from './jump'
 import { Stories, StoryReader } from './screens/Stories'
 import { Premium } from './screens/Premium'
+import { Stats } from './screens/Stats'
 import { refreshPremium, usePremiumOpen } from './premium'
 import { addMisses, finishMisses, lessonRef, makeMisses, refOfEx, wordRef } from './mistakes'
 import type { Story } from './course/stories'
@@ -31,6 +32,7 @@ export default function App() {
   const [outcome, setOutcome] = useState<Outcome | null>(null)
   const [story, setStory] = useState<Story | null>(null)
   const [game, setGame] = useState<GameId | null>(null)
+  const [stats, setStats] = useState(false)
   // HSK practice tests (Chinese course): the level list, a running test, its result.
   const [hub, setHub] = useState(false)
   const [exam, setExam] = useState<Exam | null>(null)
@@ -223,7 +225,7 @@ export default function App() {
           Lingo<span>bars</span>
         </div>
         {TABS.map(([id, I, k]) => (
-          <button key={id} aria-current={view === id ? 'page' : undefined} onClick={() => (setTab(id), setHub(false), setPrem(false))}>
+          <button key={id} aria-current={view === id ? 'page' : undefined} onClick={() => (setTab(id), setHub(false), setPrem(false), setStats(false))}>
             <I size={26} />
             <span>{t(lang, k)}</span>
           </button>
@@ -239,7 +241,7 @@ export default function App() {
           {!prem && view === 'words' && <Words onPractice={() => startReview()} onStart={startLesson} onPracticeWords={startReview} onMistakes={startMisses} onPremium={() => setPrem(true)} />}
           {!prem && view === 'games' && <Games onPlay={setGame} />}
           {!prem && view === 'stories' && <Stories onOpen={setStory} onPremium={() => setPrem(true)} />}
-          {!prem && view === 'me' && <Profile onPremium={() => setPrem(true)} />}
+          {!prem && view === 'me' && (stats ? <Stats onBack={() => setStats(false)} onPremium={() => setPrem(true)} onPractice={startReview} /> : <Profile onPremium={() => setPrem(true)} onStats={() => setStats(true)} />)}
         </main>
       </div>
     </div>
