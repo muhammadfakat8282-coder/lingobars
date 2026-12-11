@@ -3,6 +3,7 @@ import type { Result, UiLang } from '../types'
 import { t, tr } from '../i18n'
 import { sfx } from '../speech'
 import { useStore } from '../store'
+import { canTakeExam } from '../premium'
 import { COURSES } from '../course'
 import { SECTION_NAME, examLevels, maxScore, passScore, planOf, promptOf, scoreExam, scoreKey, secLabel, sectionsOf, type Answer, type Exam as ExamT } from '../exam'
 import { VIEWS } from '../exercises/views'
@@ -13,7 +14,7 @@ import { Tx } from '../components/Tx'
 const mmss = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
 
 /** The course's levels: format, best score, start. */
-export function ExamHub({ onStart, onBack }: { onStart: (level: string) => void; onBack: () => void }) {
+export function ExamHub({ onStart, onBack, onPremium }: { onStart: (level: string) => void; onBack: () => void; onPremium: () => void }) {
   const s = useStore()
   const lang = s.ui!
   return (
@@ -50,10 +51,21 @@ export function ExamHub({ onStart, onBack }: { onStart: (level: string) => void;
               <p className="meta">
                 {n} {t(lang, 'questions')} · {p.minutes} {t(lang, 'minutes')} · {t(lang, 'passMark')}: {passScore(lv)}/{max}
               </p>
-              {!started && <p className="warn">{t(lang, 'notYet')}</p>}
-              <button className="btn primary sm" onClick={() => onStart(lv)}>
-                {t(lang, 'examStart')}
-              </button>
+              {canTakeExam(s, lv) ? (
+                <>
+                  {!started && <p className="warn">{t(lang, 'notYet')}</p>}
+                  <button className="btn primary sm" onClick={() => onStart(lv)}>
+                    {t(lang, 'examStart')}
+                  </button>
+                </>
+              ) : (
+                <>
+                  <p className="warn">{t(lang, 'examLocked')}</p>
+                  <button className="btn primary sm" onClick={onPremium}>
+                    {t(lang, 'examRetakePrem')}
+                  </button>
+                </>
+              )}
             </section>
           )
         })}
@@ -172,8 +184,10 @@ export function ExamRun({ exam, lang, onExit, onDone }: { exam: ExamT; lang: UiL
 }
 
 /** Score by section, pass or not, and every mistake with its right answer. */
-export function ExamResult({ exam, answers, timeUp, xp, lang, onRetry, onBack }: { exam: ExamT; answers: (Answer | undefined)[]; timeUp: boolean; xp: number; lang: UiLang; onRetry: () => void; onBack: () => void }) {
+export function ExamResult({ exam, answers, timeUp, xp, lang, onRetry, onBack, onPremium }: { exam: ExamT; answers: (Answer | undefined)[]; timeUp: boolean; xp: number; lang: UiLang; onRetry: () => void; onBack: () => void; onPremium: () => void }) {
+  const s = useStore()
   const sc = scoreExam(exam, answers)
+  const again = canTakeExam(s, exam.level)
   const wrong = exam.items.map((it, i) => ({ it, a: answers[i] })).filter((x) => !x.a?.ok)
   return (
     <div className="results exam-res">
@@ -223,8 +237,8 @@ export function ExamResult({ exam, answers, timeUp, xp, lang, onRetry, onBack }:
         )}
       </section>
       <div className="ex-btns">
-        <button className="btn primary" onClick={onRetry}>
-          {t(lang, 'retry')}
+        <button className="btn primary" onClick={again ? onRetry : onPremium}>
+          {t(lang, again ? 'retry' : 'examRetakePrem')}
         </button>
         <button className="btn ghost" onClick={onBack}>
           {t(lang, 'back')}

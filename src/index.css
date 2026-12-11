@@ -541,3 +541,33 @@ button.flag:hover { background: var(--line) }
 .jump-lvs .btn { width: auto; border: 2px solid var(--line); background: var(--card); color: var(--teal-d); font-weight: 800 }
 .lv-jump { margin-top: 10px; font: inherit; font-weight: 800; font-size: 14px; color: #fff; background: #ffffff2e; border: 1.5px solid #ffffff80; border-radius: 12px; padding: 7px 12px; cursor: pointer }
 .lv-jump:hover { background: #ffffff45 }
+
+/* Premium */
+.prem { padding-bottom: 30px; display: flex; flex-direction: column; gap: 16px }
+.prem .back { width: auto; align-self: flex-start; padding-inline: 4px }
+.prem-head { display: flex; align-items: center; gap: 16px }
+.prem-head h2 { font-size: 26px }
+.prem-head h2 span { color: var(--violet) }
+.prem-head p { margin: 4px 0 0; color: var(--soft) }
+.prem-on, .prem-note { margin: 0; padding: 12px 16px; border-radius: 14px; font-weight: 700 }
+.prem-on { display: flex; align-items: center; gap: 8px; background: color-mix(in srgb, var(--violet) 12%, var(--bg)); color: var(--violet) }
+.prem-note { background: var(--teal-l); color: var(--teal-d) }
+.prem-tbl { width: 100%; border-collapse: collapse; font-size: 15px }
+.prem-tbl th { font-size: 13px; color: var(--soft); text-align: center; padding: 6px 4px }
+.prem-tbl th:last-child { color: var(--violet) }
+.prem-tbl td { padding: 12px 4px; border-top: 2px solid var(--line); text-align: center; font-weight: 700; color: var(--soft) }
+.prem-tbl td:first-child { text-align: left; color: var(--ink); font-weight: 600 }
+.prem-tbl td:last-child { color: var(--violet) }
+.prem-tbl td + td { white-space: nowrap }
+.prem-tbl .soon { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 8px; background: var(--line); font-size: 11px; font-style: normal; color: var(--soft) }
+.prem-plans { display: grid; grid-template-columns: 1fr 1fr; gap: 12px }
+.prem-plans .plan { position: relative; display: flex; flex-direction: column; align-items: center; padding: 18px 8px 14px; border: 2px solid var(--line); border-radius: 18px }
+.prem-plans .plan.best { border-color: var(--violet) }
+.prem-plans .plan em { position: absolute; top: -11px; padding: 2px 10px; border-radius: 10px; background: var(--violet); color: #fff; font-size: 12px; font-style: normal; font-weight: 700 }
+.prem-plans b { font-size: 30px }
+.prem-plans small { color: var(--soft); text-align: center }
+.prem-card { display: flex; align-items: center; gap: 14px; width: 100%; padding: 16px; border-radius: 18px; border: 2px solid color-mix(in srgb, var(--violet) 40%, var(--line)); background: linear-gradient(135deg, color-mix(in srgb, var(--violet) 12%, var(--bg)), var(--bg)); color: var(--violet); font: inherit; text-align: left; cursor: pointer }
+.prem-card span { flex: 1; display: flex; flex-direction: column; gap: 2px }
+.prem-card b { color: var(--ink); font-size: 17px }
+.prem-card small { color: var(--soft) }
+.prem-card i { font-style: normal; font-size: 26px }

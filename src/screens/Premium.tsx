@@ -1,0 +1,104 @@
+import { t, type Key } from '../i18n'
+import { useStore } from '../store'
+import { useSession } from '../cloud'
+import { usePremium } from '../premium'
+import { AI_CHAT_ON, PAYWALL_ON, PREMIUM_PRICE } from '../config'
+import { Mascot } from '../components/Mascot'
+import { Check, Gem } from '../components/Icons'
+
+/** A cell: included (true), not included (null), a number, or a word. */
+type Cell = true | null | number | Key
+type Row = { k: Key; free: Cell; prem: Cell; soon?: boolean }
+
+/** What Premium gives, its price, and (once payment is ready) the way to buy it. */
+export function Premium({ onBack }: { onBack: () => void }) {
+  const lang = useStore().ui!
+  const session = useSession()
+  const p = usePremium()
+  const rows: Row[] = [
+    { k: 'premF1', free: true, prem: true },
+    { k: 'premF2', free: 'premOnce', prem: 'premUnlimited' },
+    ...(AI_CHAT_ON ? [{ k: 'premF3' as const, free: 30, prem: 100 }] : []),
+    { k: 'premF4', free: null, prem: true, soon: true },
+    { k: 'premF5', free: null, prem: true, soon: true },
+  ]
+  const cell = (v: Cell) => (v === true ? <Check size={20} className="c-teal" /> : v === null ? '—' : typeof v === 'number' ? v : t(lang, v))
+  return (
+    <div className="prem">
+      <button className="btn ghost sm back" onClick={onBack}>
+        ← {t(lang, 'back')}
+      </button>
+      <div className="prem-head">
+        <Mascot size={96} mood="happy" />
+        <div>
+          <h2>
+            Lingobars <span>Premium</span>
+          </h2>
+          <p>{t(lang, 'premTx')}</p>
+        </div>
+      </div>
+      {p.active && p.until && (
+        <p className="prem-on">
+          <Gem size={20} /> {t(lang, 'premActive')} {p.until.toLocaleDateString(lang === 'ru' ? 'ru-RU' : 'tg-TJ')}
+        </p>
+      )}
+      {!PAYWALL_ON && !p.active && <p className="prem-note">{t(lang, 'premSoon')}</p>}
+      <table className="prem-tbl">
+        <thead>
+          <tr>
+            <th />
+            <th>{t(lang, 'premFree')}</th>
+            <th>Premium</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr key={r.k}>
+              <td>
+                {t(lang, r.k)}
+                {r.soon && <em className="soon">{t(lang, 'soonTag')}</em>}
+              </td>
+              <td>{cell(r.free)}</td>
+              <td>{cell(r.prem)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {!p.active && (
+        <>
+          <div className="prem-plans">
+            <div className="plan">
+              <b>{PREMIUM_PRICE.month}</b>
+              <small>{t(lang, 'perMonth')}</small>
+            </div>
+            <div className="plan best">
+              <em>{t(lang, 'yearSave')}</em>
+              <b>{PREMIUM_PRICE.year}</b>
+              <small>{t(lang, 'perYear')}</small>
+            </div>
+          </div>
+          {!session && <p className="hint">{t(lang, 'premNeedAcc')}</p>}
+          <button className="btn primary" disabled>
+            {t(lang, 'premPay')}
+          </button>
+        </>
+      )}
+    </div>
+  )
+}
+
+/** The Premium entry on the profile. */
+export function PremiumCard({ onOpen }: { onOpen: () => void }) {
+  const lang = useStore().ui!
+  const p = usePremium()
+  return (
+    <button className="prem-card" onClick={onOpen}>
+      <Gem size={28} />
+      <span>
+        <b>Lingobars Premium</b>
+        <small>{p.active && p.until ? `${t(lang, 'premActive')} ${p.until.toLocaleDateString(lang === 'ru' ? 'ru-RU' : 'tg-TJ')}` : t(lang, 'premCard')}</small>
+      </span>
+      <i aria-hidden="true">›</i>
+    </button>
+  )
+}

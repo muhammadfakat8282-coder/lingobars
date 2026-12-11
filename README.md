@@ -112,6 +112,15 @@ The second course: Mandarin Chinese, HSK 1 to HSK 6, for Tajik and Russian speak
 
 The Stories tab (Ҳикояҳо) has 10 short illustrated stories (A1: 4, A2: 3, B1: 3), told by Bars. Lines appear one at a time with audio; the Tajik or Russian translation sits under each line and can be hidden; tap a line to hear it again. Questions in the story must be answered before going on. A story gives 10 XP, plus 5 when every question is right the first time. Stories live in `src/course/stories.ts`.
 
+## Premium
+
+Free: every lesson, review, story and word list. Premium (planned): unlimited retakes of the HSK and level tests (free learners take each test once), more messages to Bars a day (100 instead of 30), and later a review of one's own mistakes and offline lessons.
+
+- Switch: `PAYWALL_ON` in `src/config.ts`. While it is `false` (today) nothing is locked; the Premium page (Profile → *Lingobars Premium*) says Premium is coming. Prices shown there: `PREMIUM_PRICE` in the same file.
+- Who has Premium: the `premium` table (`supabase/migrations/0005_premium.sql`), one row per account with an end date. A learner can read only their own row and cannot write it, so nobody can give themselves Premium. The app keeps the end date on the device, so Premium also works offline. Code: `src/premium.ts`, `src/screens/Premium.tsx`.
+- Give Premium by hand (a gift, a school), in Supabase → SQL Editor: `select public.grant_premium('learner@example.com', 30);` adds 30 days. A payment provider will later call the same table from a webhook.
+- The Bars chat function reads the same table for the higher daily limit (`BARS_PREMIUM_LIMIT`, default 100).
+
 ## Daily reminder
 
 Profile → *Daily reminder*: the learner picks a time; if they have not practised by then, a push notification comes (Web Push, no third-party service).

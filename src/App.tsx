@@ -12,6 +12,7 @@ import { ExamHub, ExamResult, ExamRun } from './screens/Exam'
 import { makeExam, scoreExam, scoreKey, type Answer, type Exam } from './exam'
 import { JUMP_HEARTS, makeJump, type Jump } from './jump'
 import { Stories, StoryReader } from './screens/Stories'
+import { Premium } from './screens/Premium'
 import type { Story } from './course/stories'
 import './cloud'
 import { Book, Cards, Chat, Scroll, User } from './components/Icons'
@@ -29,6 +30,8 @@ export default function App() {
   const [hub, setHub] = useState(false)
   const [exam, setExam] = useState<Exam | null>(null)
   const [examEnd, setExamEnd] = useState<{ answers: (Answer | undefined)[]; timeUp: boolean; xp: number } | null>(null)
+  // The Premium page, opened from the profile or from a test that needs Premium to retake.
+  const [prem, setPrem] = useState(false)
   // During a review: which word each exercise tests, and how each word went (first answer counts).
   const review = useRef<{ keys: (string | null)[]; results: Record<string, boolean> } | null>(null)
 
@@ -77,6 +80,7 @@ export default function App() {
         {...examEnd}
         onRetry={() => (setExamEnd(null), setExam(makeExam(exam.course, exam.level)))}
         onBack={() => (setExamEnd(null), setExam(null))}
+        onPremium={() => (setExamEnd(null), setExam(null), setPrem(true))}
       />
     )
 
@@ -156,7 +160,7 @@ export default function App() {
           Lingo<span>bars</span>
         </div>
         {TABS.map(([id, I, k]) => (
-          <button key={id} aria-current={view === id ? 'page' : undefined} onClick={() => (setTab(id), setHub(false))}>
+          <button key={id} aria-current={view === id ? 'page' : undefined} onClick={() => (setTab(id), setHub(false), setPrem(false))}>
             <I size={26} />
             <span>{t(lang, k)}</span>
           </button>
@@ -167,11 +171,12 @@ export default function App() {
           <TopStats />
         </header>
         <main className="content">
-          {view === 'learn' && (hub ? <ExamHub onStart={(lv) => (setRun((r) => r + 1), setExam(makeExam(s.course, lv)))} onBack={() => setHub(false)} /> : <Path onStart={startLesson} onReview={() => startReview()} onExam={() => setHub(true)} onJump={startJump} />)}
-          {view === 'words' && <Words onPractice={() => startReview()} onStart={startLesson} onPracticeWords={startReview} />}
-          {view === 'stories' && <Stories onOpen={setStory} />}
-          {view === 'talk' && <Talk onAccount={() => setTab('me')} />}
-          {view === 'me' && <Profile />}
+          {prem && <Premium onBack={() => setPrem(false)} />}
+          {!prem && view === 'learn' && (hub ? <ExamHub onStart={(lv) => (setRun((r) => r + 1), setExam(makeExam(s.course, lv)))} onBack={() => setHub(false)} onPremium={() => setPrem(true)} /> : <Path onStart={startLesson} onReview={() => startReview()} onExam={() => setHub(true)} onJump={startJump} />)}
+          {!prem && view === 'words' && <Words onPractice={() => startReview()} onStart={startLesson} onPracticeWords={startReview} />}
+          {!prem && view === 'stories' && <Stories onOpen={setStory} />}
+          {!prem && view === 'talk' && <Talk onAccount={() => setTab('me')} />}
+          {!prem && view === 'me' && <Profile onPremium={() => setPrem(true)} />}
         </main>
       </div>
     </div>

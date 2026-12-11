@@ -1,11 +1,13 @@
 // Bars, the conversation partner: a Supabase Edge Function (Deno) that talks to Claude.
 // Secrets (set in Supabase → Edge Functions → Secrets): ANTHROPIC_API_KEY.
-// Optional: BARS_MODEL (default claude-opus-5-5), BARS_DAILY_LIMIT (default 30 messages per learner per day).
+// Optional: BARS_MODEL (default claude-opus-5-5), BARS_DAILY_LIMIT (default 30 messages per learner per day),
+// BARS_PREMIUM_LIMIT (default 100 a day for learners with Premium, from the premium table of migration 0005).
 import Anthropic from 'npm:@anthropic-ai/sdk'
 import { createClient } from 'npm:@supabase/supabase-js@2'
 
 const MODEL = Deno.env.get('BARS_MODEL') || 'claude-opus-5-5'
 const DAILY_LIMIT = Number(Deno.env.get('BARS_DAILY_LIMIT') || 30)
+const PREMIUM_LIMIT = Number(Deno.env.get('BARS_PREMIUM_LIMIT') || 100)
 
 const cors = {
   'Access-Control-Allow-Origin': '*',
@@ -73,7 +75,10 @@ Deno.serve(async (req) => {
   const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!)
   const { data: used, error: usageErr } = await admin.rpc('bump_chat_usage', { uid: u.user.id })
   if (usageErr) return json({ error: 'server' }, 500)
-  if ((used as number) > DAILY_LIMIT) return json({ error: 'limit', limit: DAILY_LIMIT }, 429)
+  // Premium learners get a higher daily limit. Without the premium table (migration 0005 not run) everyone has the free one.
+  const { data: prem } = await admin.from('premium').select('until').eq('user_id', u.user.id).maybeSingle()
+  const limit = prem && new Date(prem.until).getTime() > Date.now() ? PREMIUM_LIMIT : DAILY_LIMIT
+  if ((used as number) > limit) return json({ error: 'limit', limit }, 429)
 
   const client = new Anthropic() // reads ANTHROPIC_API_KEY
   const stream = client.beta.messages.stream({
@@ -107,6 +112,6 @@ Deno.serve(async (req) => {
     },
   })
   return new Response(out, {
-    headers: { ...cors, 'Content-Type': 'text/plain; charset=utf-8', 'X-Chat-Remaining': String(Math.max(0, DAILY_LIMIT - (used as number))) },
+    headers: { ...cors, 'Content-Type': 'text/plain; charset=utf-8', 'X-Chat-Remaining': String(Math.max(0, limit - (used as number))) },
   })
 })
