@@ -166,7 +166,7 @@ async function handle(req: Request): Promise<Response> {
 
     if (action === 'send') {
       const keys = await getKeys()
-      const subject = Deno.env.get('PUSH_SUBJECT') || 'https://muhammadfakat8282-coder.github.io/lingobars/'
+      const subject = Deno.env.get('PUSH_SUBJECT') || 'https://lingobars.com/'
       const { data: rows } = await db.from('push_subs').select('*')
       let sent = 0
       for (const r of rows ?? []) {
