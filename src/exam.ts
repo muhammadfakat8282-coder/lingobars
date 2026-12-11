@@ -28,6 +28,7 @@ const PLAN: Record<string, Plan> = {
   'HSK 2': { listen: 12, read: 12, write: 0, minutes: 15 },
   'HSK 3': { listen: 12, read: 12, write: 6, minutes: 22 },
   'HSK 4': { listen: 14, read: 14, write: 8, minutes: 28 },
+  'HSK 5': { listen: 16, read: 16, write: 8, minutes: 32 },
   A1: { listen: 10, read: 10, write: 5, minutes: 15 },
   A2: { listen: 10, read: 12, write: 6, minutes: 18 },
   B1: { listen: 12, read: 12, write: 6, minutes: 20 },
