@@ -4,6 +4,7 @@ import { writeFileSync } from 'node:fs'
 import { pinyin } from 'pinyin-pro'
 import { ZH } from '../src/course/zh'
 import { ZH_TOPICS } from '../src/course/topics'
+import { ZH_STORIES } from '../src/course/zh_stories'
 // Readings of multi-character HSK words, from the HSK 3.0 lists of Complete HSK Vocabulary (MIT):
 // they have the textbook neutral tones the converter misses.
 import HSK from './hsk_py.json'
@@ -13,7 +14,7 @@ const hanOf = (s: string) => [...s].filter((c) => HAN.test(c)).join('')
 
 // Textbook readings where the converter differs: neutral tones, 儿 endings and a few words.
 const FIX: Record<string, string> = {
-  点儿: 'diǎn r', 见过: 'jiàn guo', 桃子: 'táo zi', 橙子: 'chéng zi', 狮子: 'shī zi', 下载: 'xià zài', 切: 'qiē',
+  点儿: 'diǎn r', 听不懂: 'tīng bu dǒng', 朋友们: 'péng you men', 玩儿: 'wán r', 见过: 'jiàn guo', 桃子: 'táo zi', 橙子: 'chéng zi', 狮子: 'shī zi', 下载: 'xià zài', 切: 'qiē',
   是: 'shì', 嗯: 'èn', 受不了: 'shòu bu liǎo', 量: 'liàng', 待: 'dāi', 假: 'jiǎ', 背: 'bēi', 倒: 'dào', 转: 'zhuǎn', 空: 'kōng', 好处: 'hǎo chù', 重点: 'zhòng diǎn', 态度: 'tài dù', 数: 'shǔ', 重: 'zhòng', 教学: 'jiào xué', 结果: 'jié guǒ', 弹: 'tán', 强: 'qiáng', 落: 'luò', 降: 'jiàng', 乘: 'chéng', 咳: 'ké', 大夫: 'dài fu', 角: 'jiǎo', 节: 'jié', 查: 'chá', 子: 'zǐ', 上: 'shàng', 更: 'gèng', 差: 'chà', 为: 'wèi', 干: 'gàn', 种: 'zhǒng', 中: 'zhōng', 要: 'yào', 少: 'shǎo', 发: 'fā', 刻: 'kè', 便: 'biàn', 间: 'jiān', 一会儿: 'yī huì r', 有意思: 'yǒu yì si', 没意思: 'méi yì si', 小时候: 'xiǎo shí hou', 事情: 'shì qing', 不好意思: 'bù hǎo yì si', 告诉: 'gào su', 记得: 'jì de', 这么: 'zhè me', 那么: 'nà me', 为什么: 'wèi shén me', 还是: 'hái shi', 帮忙: 'bāng máng', 啊: 'a',
   名字: 'míng zi', 客气: 'kè qi', 不客气: 'bù kè qi', 关系: 'guān xi', 没关系: 'méi guān xi', 对不起: 'duì bu qǐ',
   学生: 'xué sheng', 东西: 'dōng xi', 衣服: 'yī fu', 朋友: 'péng you', 喜欢: 'xǐ huan', 认识: 'rèn shi',
@@ -50,6 +51,7 @@ for (const u of ZH.units)
     }
 
 for (const t of ZH_TOPICS) for (const x of t.words) add(x.en), add(x.ex)
+for (const st of ZH_STORIES) for (const x of st.steps) if ('q' in x) add(x.q), x.opts.forEach(add); else add(x.en)
 
 const PY: Record<string, string> = {}
 const seen: Record<string, Set<string>> = {}

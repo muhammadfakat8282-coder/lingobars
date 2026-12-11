@@ -4,6 +4,8 @@ import { t, tr } from '../i18n'
 import { say, sfx } from '../speech'
 import { useStore } from '../store'
 import { isQuiz, STORIES, type Story } from '../course/stories'
+import { ZH_STORIES } from '../course/zh_stories'
+import { Tx } from '../components/Tx'
 import { Check, Close, Speaker } from '../components/Icons'
 import { Mascot } from '../components/Mascot'
 import type { Outcome } from './Lesson'
@@ -29,7 +31,8 @@ function Cover({ story, lang, small }: { story: Story; lang: UiLang; small?: boo
 export function Stories({ onOpen }: { onOpen: (s: Story) => void }) {
   const s = useStore()
   const lang = s.ui!
-  const levels = [...new Set(STORIES.map((x) => x.level))]
+  const list = s.course === 'zh' ? ZH_STORIES : STORIES
+  const levels = [...new Set(list.map((x) => x.level))]
   return (
     <div className="stories">
       <h2 className="w-h">{t(lang, 'storiesT')}</h2>
@@ -38,7 +41,7 @@ export function Stories({ onOpen }: { onOpen: (s: Story) => void }) {
         <section key={lv} className="tp-level">
           <h3>{lv}</h3>
           <div className="st-grid">
-            {STORIES.filter((x) => x.level === lv).map((x) => (
+            {list.filter((x) => x.level === lv).map((x) => (
               <button key={x.id} className={`st-card ${s.done[x.id] ? 'done' : ''}`} onClick={() => onOpen(x)}>
                 <Cover story={x} lang={lang} small />
                 <b>{tr(lang, x.title)}</b>
@@ -133,14 +136,16 @@ export function StoryReader({ story, lang, onExit, onDone }: { story: Story; lan
         {steps.slice(0, shown).map((x, i) =>
           isQuiz(x) ? (
             <div key={i} className={`st-quiz ${solved[i] ? 'ok' : ''}`}>
-              <b>{x.q}</b>
+              <b>
+                <Tx s={x.q} />
+              </b>
               {showTr && <small>{tr(lang, x.qtr)}</small>}
               <div className="rd-opts">
                 {x.opts.map((o, oi) => {
                   const st = solved[i] && oi === x.ans ? 'ok' : wrong[i]?.includes(oi) ? 'bad' : ''
                   return (
                     <button key={oi} className={`chip ${st}`} disabled={solved[i] || wrong[i]?.includes(oi)} onClick={() => answer(i, oi)}>
-                      {o}
+                      <Tx s={o} />
                     </button>
                   )
                 })}
@@ -150,7 +155,7 @@ export function StoryReader({ story, lang, onExit, onDone }: { story: Story; lan
             <button key={i} className={`st-line ${x.who ? 'said' : ''} ${i === shown - 1 ? 'new' : ''}`} onClick={() => say(x.en)}>
               {x.who && <span className="st-who">{tr(lang, x.who)}</span>}
               <span className="st-en">
-                {x.en} <Speaker size={18} className="st-spk" />
+                <Tx s={x.en} /> <Speaker size={18} className="st-spk" />
               </span>
               {showTr && <span className="st-tr">{tr(lang, x.tr)}</span>}
             </button>

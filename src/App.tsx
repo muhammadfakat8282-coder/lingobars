@@ -139,7 +139,6 @@ export default function App() {
       />
     )
 
-  // Stories are in English for now.
   type TabDef = [Tab, typeof Book, 'tabLearn' | 'tabWords' | 'tabStories' | 'tabTalk' | 'tabMe']
   const ALL_TABS: TabDef[] = [
     ['learn', Book, 'tabLearn'],
@@ -148,8 +147,8 @@ export default function App() {
     ['talk', Chat, 'tabTalk'],
     ['me', User, 'tabMe'],
   ]
-  const TABS = ALL_TABS.filter(([id]) => id !== 'stories' || s.course === 'en')
-  const view: Tab = tab === 'stories' && s.course !== 'en' ? 'learn' : tab
+  const TABS = ALL_TABS
+  const view: Tab = tab
   return (
     <div className="shell">
       <nav className="side" aria-label="Lingobars">
