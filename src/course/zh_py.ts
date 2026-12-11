@@ -2217,6 +2217,7 @@ export const PY: Record<string, string> = {
   '床': 'chuáng',
   '床单': 'chuáng dān',
   '库': 'kù',
+  '库洛布': 'kù luò bù',
   '应对': 'yìng duì',
   '应当': 'yīng dāng',
   '应用': 'yìng yòng',

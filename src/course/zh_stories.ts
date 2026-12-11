@@ -2,7 +2,7 @@ import type { L } from '../types'
 import type { Story, StoryLine, StoryQuiz } from './stories'
 
 // Chinese stories, three per HSK level. Lines keep a space between words (for pinyin);
-// each story uses only words taught on the path up to its level, besides a few names (抓饭 plov, 帕米尔 Pamir).
+// each story uses only words taught on the path up to its level, besides a few names (抓饭 plov, 帕米尔 Pamir, 库洛布 Kulob).
 const l = (tg: string, ru: string): L => ({ tg, ru })
 const ln = (en: string, tg: string, ru: string, who?: L): StoryLine => ({ en, tr: l(tg, ru), ...(who ? { who } : {}) })
 /** The right answer is written first; it is moved to a fixed place that depends on the question. */
@@ -383,10 +383,10 @@ export const ZH_STORIES: Story[] = [
     id: 'zs-quake',
     level: 'HSK 6',
     colors: ['#fee2e2', '#b91c1c'],
-    props: '🏔️ 🏚️ 🧱',
+    props: '🏘️ 🏚️ 🧱',
     title: l('Пас аз заминҷунбӣ', 'После землетрясения'),
     steps: [
-      ln('去年 春天， 帕米尔 的 一 个 小 村子 发生 了 地震。', 'Баҳори гузашта дар як деҳаи хурди Помир заминҷунбӣ шуд.', 'Прошлой весной в маленькой деревне на Памире произошло землетрясение.'),
+      ln('去年 春天， 库洛布 附近 的 一 个 小 村子 发生 了 地震。', 'Баҳори гузашта дар як деҳаи хурди наздики Кӯлоб заминҷунбӣ шуд.', 'Прошлой весной в маленькой деревне под Кулябом произошло землетрясение.'),
       ln('很多 房子 都 坏 了， 村民 们 失去 了 自己 的 家。', 'Бисёр хонаҳо вайрон шуданд, деҳқонон хонаи худро аз даст доданд.', 'Многие дома разрушились, жители потеряли свои дома.'),
       ln('得知 这个 消息 后， 我 和 几 个 同学 自愿 去 那里 帮忙。', 'Ин хабарро шунида, ман бо чанд ҳамсабақ ихтиёрӣ ба он ҷо барои ёрӣ рафтем.', 'Узнав об этом, я с несколькими однокурсниками добровольно поехал туда помогать.'),
       qz('阿里 和 同学 为什么 去 村子？', 'Алӣ ва ҳамсабақонаш чаро ба деҳа рафтанд?', 'Зачем Али и однокурсники поехали в деревню?', ['去 帮忙', '去 旅游', '去 上学']),
