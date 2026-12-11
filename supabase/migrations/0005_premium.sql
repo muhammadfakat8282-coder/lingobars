@@ -10,6 +10,8 @@ create table if not exists public.premium (
 alter table public.premium enable row level security;
 drop policy if exists "own premium: read" on public.premium;
 create policy "own premium: read" on public.premium for select using (auth.uid() = user_id);
+-- Newer Supabase projects do not grant table access by default: signed-in learners may read (RLS limits it to their own row).
+grant select on public.premium to authenticated;
 
 -- Give someone Premium by email, from SQL Editor (adds days to what is left):
 --   select public.grant_premium('learner@example.com', 30);

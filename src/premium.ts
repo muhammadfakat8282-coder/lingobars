@@ -20,10 +20,11 @@ const save = (u: string | null) => {
 if (sb)
   sb.auth.onAuthStateChange((_ev, session) => {
     if (!session) return save(null)
+    // Deferred: a Supabase call made inside this callback waits for the auth lock the callback holds.
     // A database without the table yet (migration not run) simply means no Premium.
-    sb!.from('premium').select('until').eq('user_id', session.user.id).maybeSingle().then(({ data, error }) => {
+    setTimeout(() => sb!.from('premium').select('until').eq('user_id', session.user.id).maybeSingle().then(({ data, error }) => {
       if (!error) save(data?.until ?? null)
-    })
+    }))
   })
 
 const active = () => !!until && new Date(until).getTime() > Date.now()
