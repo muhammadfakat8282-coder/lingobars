@@ -9,11 +9,12 @@ import { Lesson, type Outcome } from './screens/Lesson'
 import { Onboarding, Path, Profile, Results, TopStats } from './screens/Screens'
 import { Talk } from './screens/Cloud'
 import { ExamHub, ExamResult, ExamRun } from './screens/Exam'
-import { makeExam, scoreExam, scoreKey, type Answer, type Exam } from './exam'
+import { makeExam, scoreExam, scoreKey, sourceOf, type Answer, type Exam } from './exam'
 import { JUMP_HEARTS, makeJump, type Jump } from './jump'
 import { Stories, StoryReader } from './screens/Stories'
 import { Premium } from './screens/Premium'
 import { refreshPremium } from './premium'
+import { addMisses, finishMisses, lessonRef, makeMisses, refOfEx, wordRef } from './mistakes'
 import type { Story } from './course/stories'
 import './cloud'
 import { Book, Cards, Chat, Scroll, User } from './components/Icons'
@@ -55,8 +56,20 @@ export default function App() {
 
   // The words of the last practice chosen from a list, so Retry practises the same words.
   const chosen = useRef<Word[] | null>(null)
+  // During a mistakes practice: which mistake each exercise is, and how each went (first answer counts).
+  const misses = useRef<{ refs: (string | null)[]; results: Record<string, boolean> } | null>(null)
+  const startMisses = () => {
+    setJump(null)
+    review.current = null
+    const { lesson, refs } = makeMisses()
+    if (!lesson.ex.length) return
+    misses.current = { refs, results: {} }
+    setRun((r) => r + 1)
+    setLesson(lesson)
+  }
   const startReview = (words?: Word[]) => {
     setJump(null)
+    misses.current = null
     const st = getState()
     chosen.current = words ?? null
     const { lesson, keys } = makeReview(words ?? pickWords(st), st.words, st.course)
@@ -68,6 +81,7 @@ export default function App() {
   const [jump, setJump] = useState<Jump | null>(null)
   const startJump = (level: string) => {
     review.current = null
+    misses.current = null
     const j = makeJump(getState().course, level)
     setJump(j)
     setRun((r) => r + 1)
@@ -76,6 +90,7 @@ export default function App() {
   const startLesson = (l: LessonT) => {
     setJump(null)
     review.current = null
+    misses.current = null
     setRun((r) => r + 1)
     setLesson(l)
   }
@@ -113,6 +128,13 @@ export default function App() {
           const sc = scoreExam(exam, answers)
           const xp = 10 + (sc.pass ? 10 : 0)
           finishExam(scoreKey(exam.level), sc.total, xp)
+          addMisses(
+            exam.items.map((it, i) => {
+              if (answers[i]?.ok !== false) return null
+              const src = sourceOf(it.ex)
+              return src.word ? wordRef(src.word) : refOfEx(src.ex)
+            }),
+          )
           markActive()
           setExamEnd({ answers, timeUp, xp })
         }}
@@ -143,16 +165,33 @@ export default function App() {
         onExit={() => setLesson(null)}
         hearts={jump ? JUMP_HEARTS : undefined}
         once={!!jump}
-        onRetry={() => (jump ? startJump(jump.level) : review.current ? startReview(chosen.current ?? undefined) : setRun((r) => r + 1))}
+        onRetry={() => (jump ? startJump(jump.level) : misses.current ? startMisses() : review.current ? startReview(chosen.current ?? undefined) : setRun((r) => r + 1))}
         onAnswer={(src, ok) => {
-          const k = review.current?.keys[src]
-          if (k && review.current!.results[k] !== false) review.current!.results[k] = ok
+          if (misses.current) {
+            const r = misses.current.refs[src]
+            if (r && misses.current.results[r] !== false) misses.current.results[r] = ok
+            return
+          }
+          if (review.current) {
+            const k = review.current.keys[src]
+            if (k && review.current.results[k] !== false) review.current.results[k] = ok
+            if (k && !ok) addMisses([wordRef(k)])
+            return
+          }
+          if (!ok) addMisses([jump ? refOfEx(lesson.ex[src]) : lessonRef(lesson.id, src)])
         }}
         onDone={(o) => {
           if (jump) {
             placeAt(jump.ids, jump.words, 20)
             o = { ...o, xp: 20, words: [], jump: jump.level }
             setJump(null)
+          } else if (misses.current) {
+            const res = misses.current.results
+            finishMisses(res)
+            // Words fixed here move up in their review boxes too.
+            const words = Object.fromEntries(Object.entries(res).flatMap(([r, ok]) => (r.startsWith('W:') ? [[r.slice(2), ok]] : [])))
+            finishReview(o.xp, words)
+            misses.current = null
           } else if (review.current) finishReview(o.xp, review.current.results)
           else finishLesson(lesson.id, o.xp, o.words)
           markActive()
@@ -190,8 +229,8 @@ export default function App() {
         </header>
         <main className="content">
           {prem && <Premium checking={checking} onBack={() => (setPrem(false), setChecking(undefined))} />}
-          {!prem && view === 'learn' && (hub ? <ExamHub onStart={(lv) => (setRun((r) => r + 1), setExam(makeExam(s.course, lv)))} onBack={() => setHub(false)} onPremium={() => setPrem(true)} /> : <Path onStart={startLesson} onReview={() => startReview()} onExam={() => setHub(true)} onJump={startJump} />)}
-          {!prem && view === 'words' && <Words onPractice={() => startReview()} onStart={startLesson} onPracticeWords={startReview} />}
+          {!prem && view === 'learn' && (hub ? <ExamHub onStart={(lv) => (setRun((r) => r + 1), setExam(makeExam(s.course, lv)))} onBack={() => setHub(false)} onPremium={() => setPrem(true)} /> : <Path onStart={startLesson} onReview={() => startReview()} onExam={() => setHub(true)} onJump={startJump} onMistakes={startMisses} />)}
+          {!prem && view === 'words' && <Words onPractice={() => startReview()} onStart={startLesson} onPracticeWords={startReview} onMistakes={startMisses} onPremium={() => setPrem(true)} />}
           {!prem && view === 'stories' && <Stories onOpen={setStory} />}
           {!prem && view === 'talk' && <Talk onAccount={() => setTab('me')} />}
           {!prem && view === 'me' && <Profile onPremium={() => setPrem(true)} />}

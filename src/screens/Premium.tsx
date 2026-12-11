@@ -36,7 +36,7 @@ export function Premium({ onBack, checking }: { onBack: () => void; checking?: '
     { k: 'premF1', free: true, prem: true },
     { k: 'premF2', free: 'premOnce', prem: 'premUnlimited' },
     ...(AI_CHAT_ON ? [{ k: 'premF3' as const, free: 30, prem: 100 }] : []),
-    { k: 'premF4', free: null, prem: true, soon: true },
+    { k: 'premF4', free: 'premDaily', prem: 'premUnlimited' },
     { k: 'premF5', free: null, prem: true, soon: true },
   ]
   const cell = (v: Cell) => (v === true ? <Check size={20} className="c-teal" /> : v === null ? '—' : typeof v === 'number' ? v : t(lang, v))

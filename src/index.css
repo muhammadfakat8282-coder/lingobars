@@ -578,3 +578,9 @@ button.flag:hover { background: var(--line) }
 .pay-gates { display: grid; grid-template-columns: 1fr 1fr; gap: 8px }
 .pay-gates button { min-height: 44px; border: 2px solid var(--line); border-radius: 14px; background: var(--bg); font: inherit; font-weight: 700; color: var(--ink); cursor: pointer }
 .pay-gates button[aria-pressed=true] { border-color: var(--teal); background: var(--teal-l); color: var(--teal-d) }
+/* My mistakes */
+.mis-banner { border-color: color-mix(in srgb, var(--apricot) 45%, var(--line)); background: color-mix(in srgb, var(--apricot) 10%, var(--bg)); color: var(--apricot) }
+.mis-banner em { background: var(--apricot) }
+.mis-card { padding: 20px; border-radius: 22px; border: 2px solid color-mix(in srgb, var(--apricot) 35%, var(--line)); background: color-mix(in srgb, var(--apricot) 8%, var(--bg)); margin-bottom: 20px }
+.mis-card .rv-nums .due b { color: var(--apricot) }
+.mis-card .btn svg { vertical-align: -3px }

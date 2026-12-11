@@ -1,7 +1,8 @@
 import { createClient, type Session } from '@supabase/supabase-js'
 import { useSyncExternalStore } from 'react'
 import { SUPABASE_ANON_KEY, SUPABASE_URL } from './config'
-import { getState, set, subscribe, type State } from './store'
+import { dayKey, getState, set, subscribe, type State } from './store'
+import { mergeMiss } from './mistakes'
 
 export const cloudOn = !!(SUPABASE_URL && SUPABASE_ANON_KEY)
 export const sb = cloudOn ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null
@@ -19,7 +20,7 @@ type Row = {
   ui: State['ui']; goal: number; xp: number; done: Record<string, number>; words: string[]
   streak: number; best: number; last_day: string; today_xp: number; today_day: string
   srs?: State['srs']
-  prefs?: { course?: State['course']; py?: boolean; exams?: State['exams'] }
+  prefs?: { course?: State['course']; py?: boolean; exams?: State['exams']; miss?: State['miss']; missAt?: number; missDay?: string }
 }
 const toRow = (s: State): Row => ({
   ui: s.ui, goal: s.goal, xp: s.xp, done: s.done, words: s.words, streak: s.streak, best: s.best,
@@ -27,7 +28,7 @@ const toRow = (s: State): Row => ({
   // Sent only once the database has the srs column (migration 0002), so older databases keep syncing.
   ...(hasSrs ? { srs: s.srs } : {}),
   // Likewise prefs, once migration 0004 has added the column.
-  ...(hasPrefs ? { prefs: { course: s.course, py: s.py, exams: s.exams } } : {}),
+  ...(hasPrefs ? { prefs: { course: s.course, py: s.py, exams: s.exams, miss: s.miss, missAt: s.missAt, missDay: s.missDay } } : {}),
 })
 let hasSrs = false
 let hasPrefs = false
@@ -58,6 +59,8 @@ const merge = (s: State, r: Row): Partial<State> => {
     best: Math.max(s.best, r.best),
     srs: mergeSrs(s.srs, r.srs || {}),
     exams,
+    ...mergeMiss(s, p),
+    ...(p.missDay === dayKey() ? { missDay: p.missDay } : {}),
     ...(blank && p.course ? { course: p.course, py: p.py ?? s.py } : {}),
     ...(newer === 'r'
       ? { streak: r.streak, lastDay: r.last_day, todayXp: r.today_xp, todayDay: r.today_day }

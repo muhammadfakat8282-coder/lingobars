@@ -123,6 +123,12 @@ Free: every lesson, review, story and word list. Premium (planned): unlimited re
 - Paying: Alif Acquiring (WebCheckout), with Korti Milli, Alif Mobi, Visa or Mastercard; 25 somoni a month or 199 a year. The learner picks a plan and a way to pay on the Premium page and is sent to Alif's form; Alif notifies `supabase/functions/alif-pay`, which checks the signature, asks Alif for the order's status itself, and only then marks the order paid and adds 30 or 365 days (once, however often Alif repeats the notification). Orders: the `payments` table (`supabase/migrations/0006_payments.sql`).
 - To turn payments on: get a merchant terminal from Alif (business acquiring), put `ALIF_TERMINAL_ID` and `ALIF_TERMINAL_PASSWORD` in Supabase → Edge Functions → Secrets (test terminal first; add `ALIF_LIVE=1` for real money), then set `ALIF_ON` (and, to lock test retakes, `PAYWALL_ON`) in `src/config.ts`. The price charged is set in the function; keep `PREMIUM_PRICE` the same. Payments in the web app only: Apple and Google require their own billing inside store apps.
 
+## My mistakes
+
+- Every exercise answered wrong is kept (`src/mistakes.ts`): in lessons, word reviews, placement tests and practice tests. The Words tab shows the list's size, and the path shows a banner once there are 3 or more.
+- A mistakes practice takes the 10 latest; what is answered right at the first try leaves the list, and fixed words also move up in their review boxes. The list syncs with the account.
+- Free learners practise their mistakes once a day once `PAYWALL_ON` is on; Premium as often as wanted.
+
 ## Emails
 
 - `supabase/functions/bars-mail` sends a welcome email (Tajik or Russian, by the learner's UI language) about 10 minutes after an account is confirmed. With the `PREMIUM_SALE=1` secret it also sends one Premium email after 5 days. Learners who already have Premium get no sales email.

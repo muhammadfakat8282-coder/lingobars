@@ -22,12 +22,18 @@ export type State = {
   py: boolean
   /** Practice tests: best score by level ('1'…'4' for HSK, 'A1'… for English). */
   exams: Record<string, number>
+  /** Wrong answers to practise again: mistake reference -> when it was made (see mistakes.ts). */
+  miss: Record<string, number>
+  /** When the list of mistakes last changed, for syncing it as a whole. */
+  missAt: number
+  /** Day of the last mistakes practice (free learners: one a day once the paywall is on). */
+  missDay: string
 }
 
 export type Card = { b: number; due: number }
 
 const KEY = 'lingobars:v1'
-const fresh: State = { ui: null, goal: 10, xp: 0, done: {}, words: [], streak: 0, best: 0, lastDay: '', todayXp: 0, todayDay: '', srs: {}, remind: { on: false, time: '19:00' }, course: 'en', py: true, exams: {} }
+const fresh: State = { ui: null, goal: 10, xp: 0, done: {}, words: [], streak: 0, best: 0, lastDay: '', todayXp: 0, todayDay: '', srs: {}, remind: { on: false, time: '19:00' }, course: 'en', py: true, exams: {}, miss: {}, missAt: 0, missDay: '' }
 
 export const dayKey = (d = new Date()) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`
 const yesterday = () => dayKey(new Date(Date.now() - 864e5))

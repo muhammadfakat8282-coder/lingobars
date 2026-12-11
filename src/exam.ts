@@ -64,13 +64,21 @@ const mixFrom = (pools: Ex[][], n: number) => {
   return out
 }
 
+/** Where a test question came from, so a wrong answer can join the learner's mistakes. */
+const ORIG = new WeakMap<Ex, Ex>()
+const WORD = new WeakMap<Ex, string>()
+/** The course exercise a question copies (itself if it is not a copy), and the word a made-up question tests. */
+export const sourceOf = (e: Ex) => ({ ex: ORIG.get(e) ?? e, word: WORD.get(e) })
+
 /** Hear a word of the level and choose its meaning; the wrong options are other words of the level. */
 const hearWord = (cards: Extract<Ex, { k: 'new' }>[]): Ex[] => {
   const words = cards.filter((c) => !c.en.includes(' ') && !c.en.includes('→'))
   return words.map((w) => {
     const others = shuffle(words.filter((o) => o.tr.tg !== w.tr.tg && o.tr.ru !== w.tr.ru)).slice(0, 2)
     const opts = shuffle([w, ...others])
-    return { k: 'choose', en: w.en, opts: opts.map((o) => o.tr), ans: opts.indexOf(w), hide: true } as Ex
+    const q = { k: 'choose', en: w.en, opts: opts.map((o) => o.tr), ans: opts.indexOf(w), hide: true } as Ex
+    WORD.set(q, w.en.toLowerCase())
+    return q
   })
 }
 
@@ -78,7 +86,11 @@ export const makeExam = (course: CourseId, level: string): Exam => {
   const plan = PLAN[level]
   const all = COURSES[course].units.filter((u) => u.level === level).flatMap((u) => u.lessons.flatMap((l) => l.ex))
   const of = <K extends Ex['k']>(k: K) => all.filter((e): e is Extract<Ex, { k: K }> => e.k === k)
-  const hidden = <T extends Ex>(e: T) => ({ ...e, hide: true as const })
+  const hidden = <T extends Ex>(e: T) => {
+    const h = { ...e, hide: true as const }
+    ORIG.set(h, e)
+    return h
+  }
   // Listening: hear a word and choose its meaning, hear a line and choose the reply, write down what was heard.
   const words = of('choose').length >= 10 ? of('choose').map(hidden) : hearWord(of('new'))
   const listen = mixFrom([words, of('reply').map(hidden), of('listen')], plan.listen)

@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react'
 import type { CourseId, Lesson, UiLang } from '../types'
-import { nWords, t, tr } from '../i18n'
+import { nMiss, nWords, t, tr } from '../i18n'
 import { COURSES, LESSONS } from '../course'
 import { reset, set, useStore } from '../store'
 import { Mascot } from '../components/Mascot'
 import { Book, Cards, Check, Clock, Fire, Gem, Lock, Star, Target } from '../components/Icons'
 import { dueWords } from '../review'
+import { canPracticeMisses, missOf } from '../mistakes'
+import { usePremium } from '../premium'
 import { levelsOf } from '../jump'
 import type { Outcome } from './Lesson'
 import { AccountCard, AuthBox } from './Cloud'
@@ -81,8 +83,10 @@ export function TopStats() {
   )
 }
 
-export function Path({ onStart, onReview, onExam, onJump }: { onStart: (l: Lesson) => void; onReview: () => void; onExam: () => void; onJump: (level: string) => void }) {
+export function Path({ onStart, onReview, onExam, onJump, onMistakes }: { onStart: (l: Lesson) => void; onReview: () => void; onExam: () => void; onJump: (level: string) => void; onMistakes: () => void }) {
   const s = useStore()
+  const premium = usePremium().active
+  const nMis = missOf(s).length
   const lang = s.ui!
   const [open, setOpen] = useState<string | null>(null)
   // The path's current lesson: reading lessons are extras and never hold it back.
@@ -134,6 +138,15 @@ export function Path({ onStart, onReview, onExam, onJump }: { onStart: (l: Lesso
           <Cards size={30} />
           <span>
             <b>{due}</b> {nWords(lang, due)} {t(lang, 'reviewBanner')}
+          </span>
+          <em>{t(lang, 'go')}</em>
+        </button>
+      )}
+      {nMis >= 3 && canPracticeMisses(s, premium) && (
+        <button className="rv-banner mis-banner" onClick={onMistakes}>
+          <Target size={30} />
+          <span>
+            <b>{nMis}</b> {nMiss(lang, nMis)} {t(lang, 'missBanner')}
           </span>
           <em>{t(lang, 'go')}</em>
         </button>

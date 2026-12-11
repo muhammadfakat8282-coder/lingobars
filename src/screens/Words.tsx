@@ -1,12 +1,14 @@
 import { useMemo, useState } from 'react'
-import { nWords, t, tr } from '../i18n'
+import { nMiss, nWords, t, tr } from '../i18n'
 import { cardOf, MAX_BOX, useStore } from '../store'
 import { dueWords, hskWords, learnt, type Word } from '../review'
 import { TOPICS, TOPIC_LESSONS, ZH_TOPICS, ZH_TOPIC_LESSONS } from '../course/topics'
 import type { Lesson } from '../types'
 import { say } from '../speech'
 import { Mascot } from '../components/Mascot'
-import { Speaker } from '../components/Icons'
+import { Gem, Speaker } from '../components/Icons'
+import { canPracticeMisses, missOf } from '../mistakes'
+import { usePremium } from '../premium'
 import { Tx } from '../components/Tx'
 import { pinyinLine } from '../zh'
 
@@ -15,7 +17,7 @@ type Filter = 'all' | 'weak' | 'known'
 /** How well a word is remembered, as 0–4 filled bars. */
 const level = (b: number) => Math.round((Math.min(b, MAX_BOX) / MAX_BOX) * 4)
 
-export function Words({ onPractice, onStart, onPracticeWords }: { onPractice: () => void; onStart: (l: Lesson) => void; onPracticeWords: (ws: Word[]) => void }) {
+export function Words({ onPractice, onStart, onPracticeWords, onMistakes, onPremium }: { onPractice: () => void; onStart: (l: Lesson) => void; onPracticeWords: (ws: Word[]) => void; onMistakes: () => void; onPremium: () => void }) {
   const s = useStore()
   const lang = s.ui!
   const [q, setQ] = useState('')
@@ -57,6 +59,8 @@ export function Words({ onPractice, onStart, onPracticeWords }: { onPractice: ()
           {all.length > 0 && all.length < 4 && <small className="muted">{t(lang, 'needMore')}</small>}
         </div>
       </div>
+
+      <MissCard onMistakes={onMistakes} onPremium={onPremium} />
 
       {s.course === 'zh' && <HskLists onPractice={onPracticeWords} />}
 
@@ -211,5 +215,42 @@ function HskLists({ onPractice }: { onPractice: (ws: Word[]) => void }) {
         </button>
       )}
     </section>
+  )
+}
+
+/** "My mistakes": how many are waiting, and the way to practise them. */
+function MissCard({ onMistakes, onPremium }: { onMistakes: () => void; onPremium: () => void }) {
+  const s = useStore()
+  const lang = s.ui!
+  const premium = usePremium().active
+  const n = missOf(s).length
+  const can = canPracticeMisses(s, premium)
+  return (
+    <div className="mis-card">
+      <div className="rv-tx">
+        <h2>{t(lang, 'missT')}</h2>
+        <p>{n ? t(lang, 'missTx') : t(lang, 'missEmpty')}</p>
+        {n > 0 && (
+          <div className="rv-nums">
+            <span className="due">
+              <b>{n}</b> {nMiss(lang, n)}
+            </span>
+          </div>
+        )}
+        {n > 0 &&
+          (can ? (
+            <button className="btn primary" onClick={onMistakes}>
+              {t(lang, 'missFix')}
+            </button>
+          ) : (
+            <>
+              <small className="muted">{t(lang, 'missTomorrow')}</small>
+              <button className="btn primary" onClick={onPremium}>
+                <Gem size={18} /> {t(lang, 'missPrem')}
+              </button>
+            </>
+          ))}
+      </div>
+    </div>
   )
 }
