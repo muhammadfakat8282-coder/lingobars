@@ -16,9 +16,11 @@ import { refreshPremium, usePremiumOpen } from './premium'
 import { addMisses, finishMisses, lessonRef, makeMisses, refOfEx, wordRef } from './mistakes'
 import type { Story } from './course/stories'
 import './cloud'
-import { Book, Cards, Scroll, User } from './components/Icons'
+import { Book, Cards, Pad, Scroll, User } from './components/Icons'
+import { GameRun, Games } from './screens/Games'
+import type { GameId } from './games'
 
-type Tab = 'learn' | 'words' | 'stories' | 'me'
+type Tab = 'learn' | 'words' | 'stories' | 'games' | 'me'
 
 export default function App() {
   const s = useStore()
@@ -28,6 +30,7 @@ export default function App() {
   const [run, setRun] = useState(0)
   const [outcome, setOutcome] = useState<Outcome | null>(null)
   const [story, setStory] = useState<Story | null>(null)
+  const [game, setGame] = useState<GameId | null>(null)
   // HSK practice tests (Chinese course): the level list, a running test, its result.
   const [hub, setHub] = useState(false)
   const [exam, setExam] = useState<Exam | null>(null)
@@ -141,6 +144,8 @@ export default function App() {
       />
     )
 
+  if (game) return <GameRun id={game} lang={lang} onExit={() => setGame(null)} />
+
   if (story)
     return (
       <StoryReader
@@ -201,11 +206,12 @@ export default function App() {
       />
     )
 
-  type TabDef = [Tab, typeof Book, 'tabLearn' | 'tabWords' | 'tabStories' | 'tabMe']
+  type TabDef = [Tab, typeof Book, 'tabLearn' | 'tabWords' | 'tabStories' | 'tabGames' | 'tabMe']
   const ALL_TABS: TabDef[] = [
     ['learn', Book, 'tabLearn'],
     ['words', Cards, 'tabWords'],
     ['stories', Scroll, 'tabStories'],
+    ['games', Pad, 'tabGames'],
     ['me', User, 'tabMe'],
   ]
   const TABS = ALL_TABS
@@ -231,6 +237,7 @@ export default function App() {
           {prem && <Premium checking={checking} onBack={() => (setPrem(false), setChecking(undefined))} />}
           {!prem && view === 'learn' && (hub ? <ExamHub onStart={(lv) => (setRun((r) => r + 1), setExam(makeExam(s.course, lv)))} onBack={() => setHub(false)} onPremium={() => setPrem(true)} /> : <Path onStart={startLesson} onReview={() => startReview()} onExam={() => setHub(true)} onJump={startJump} onMistakes={startMisses} />)}
           {!prem && view === 'words' && <Words onPractice={() => startReview()} onStart={startLesson} onPracticeWords={startReview} onMistakes={startMisses} onPremium={() => setPrem(true)} />}
+          {!prem && view === 'games' && <Games onPlay={setGame} />}
           {!prem && view === 'stories' && <Stories onOpen={setStory} onPremium={() => setPrem(true)} />}
           {!prem && view === 'me' && <Profile onPremium={() => setPrem(true)} />}
         </main>

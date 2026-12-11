@@ -62,6 +62,14 @@ export const Scroll = svg(
     <path d="M8.5 9h7M8.5 12.5h7M8.5 16h4" />
   </g>,
 )
+export const Pad = svg(
+  <g fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M7 7h10a5 5 0 0 1 4.9 6l-.9 4.2a2.3 2.3 0 0 1-4 1L15 16H9l-2 2.2a2.3 2.3 0 0 1-4-1L2.1 13A5 5 0 0 1 7 7z" />
+    <path d="M7 10.5v3M5.5 12h3" />
+    <circle cx="16" cy="11" r=".6" fill="currentColor" />
+    <circle cx="18" cy="13" r=".6" fill="currentColor" />
+  </g>,
+)
 export const Chat = svg(
   <path d="M4 5.5h16v10H10l-4.5 4v-4H4z" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round" />,
 )

@@ -123,6 +123,11 @@ Free: every lesson, review and word list, the first story of each level, all off
 - Paying: Alif Acquiring (WebCheckout), with Korti Milli, Alif Mobi, Visa or Mastercard; 25 somoni a month or 199 a year. The learner picks a plan and a way to pay on the Premium page and is sent to Alif's form; Alif notifies `supabase/functions/alif-pay`, which checks the signature, asks Alif for the order's status itself, and only then marks the order paid and adds 30 or 365 days (once, however often Alif repeats the notification). Orders: the `payments` table (`supabase/migrations/0006_payments.sql`).
 - To turn payments on: get a merchant terminal from Alif (business acquiring), put `ALIF_TERMINAL_ID` and `ALIF_TERMINAL_PASSWORD` in Supabase → Edge Functions → Secrets (test terminal first; add `ALIF_LIVE=1` for real money), then set `ALIF_ON` in `src/config.ts`. The price charged is set in the function; keep `PREMIUM_PRICE` the same. Payments in the web app only: Apple and Google require their own billing inside store apps.
 
+## Games
+
+- A Games tab (`src/games.ts`, `src/screens/Games.tsx`) with three rounds over the words the learner has met (a new learner plays with the course's first words): *Word rain* (choose the meaning before the word lands; it falls faster as the score grows; 3 lives), *Pairs against the clock* (60 seconds, five pairs at a time, a wrong pair costs 2 seconds) and *Listen and tap* (hear a word, choose its meaning; 3 lives).
+- Best scores are kept per game and synced with the account; a round gives 5–20 XP and counts for the streak. Games are free.
+
 ## My mistakes
 
 - Every exercise answered wrong is kept (`src/mistakes.ts`): in lessons, word reviews, placement tests and practice tests. The Words tab shows the list's size, and the path shows a banner once there are 3 or more.

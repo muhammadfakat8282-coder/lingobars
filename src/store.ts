@@ -28,12 +28,14 @@ export type State = {
   missAt: number
   /** Day of the last mistakes practice (free learners: one a day once the paywall is on). */
   missDay: string
+  /** Games: best score by game id. */
+  games: Record<string, number>
 }
 
 export type Card = { b: number; due: number }
 
 const KEY = 'lingobars:v1'
-const fresh: State = { ui: null, goal: 10, xp: 0, done: {}, words: [], streak: 0, best: 0, lastDay: '', todayXp: 0, todayDay: '', srs: {}, remind: { on: false, time: '19:00' }, course: 'en', py: true, exams: {}, miss: {}, missAt: 0, missDay: '' }
+const fresh: State = { ui: null, goal: 10, xp: 0, done: {}, words: [], streak: 0, best: 0, lastDay: '', todayXp: 0, todayDay: '', srs: {}, remind: { on: false, time: '19:00' }, course: 'en', py: true, exams: {}, miss: {}, missAt: 0, missDay: '', games: {} }
 
 export const dayKey = (d = new Date()) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`
 const yesterday = () => dayKey(new Date(Date.now() - 864e5))
@@ -129,6 +131,10 @@ export const placeAt = (ids: string[], words: string[], xp: number) =>
 /** A finished practice test: XP, and the best score of its level. */
 export const finishExam = (level: string, score: number, xp: number) =>
   set((s) => ({ ...credit(s, xp), exams: { ...s.exams, [level]: Math.max(s.exams?.[level] ?? 0, score) } }))
+
+/** A finished game: XP, and the game's best score. */
+export const finishGame = (id: string, score: number, xp: number) =>
+  set((s) => ({ ...(xp ? credit(s, xp) : {}), games: { ...s.games, [id]: Math.max(s.games?.[id] ?? 0, score) } }))
 
 /** Words learnt before reviews existed have no card yet: treat them as due. */
 export const cardOf = (s: State, w: string): Card => s.srs[w] ?? { b: 1, due: 0 }
