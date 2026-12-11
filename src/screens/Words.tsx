@@ -160,7 +160,7 @@ function HskLists({ onPractice }: { onPractice: (ws: Word[]) => void }) {
       <h2 className="w-h">{t(lang, 'hskLists')}</h2>
       <p className="w-sub">{t(lang, 'hskListsTx')}</p>
       <div className="seg" role="tablist">
-        {[1, 2, 3, 4, 5].map((k) => (
+        {[1, 2, 3, 4, 5, 6].map((k) => (
           <button key={k} role="tab" aria-selected={lv === k} onClick={() => (setLv(k), setN(PAGE), setQ(''))}>
             HSK {k}
           </button>

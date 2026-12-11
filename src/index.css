@@ -533,6 +533,8 @@ button.flag:hover { background: var(--line) }
 .hsk-sum .btn { width: auto }
 .hsk-list li.new { opacity: .78 }
 .hsk-lists > .btn.ghost { align-self: center; width: auto }
+.hsk-lists .seg { gap: 2px }
+.hsk-lists .seg button { padding: 8px 2px; white-space: nowrap; font-size: 13px }
 .jump-card { display: flex; flex-direction: column; gap: 8px; margin-bottom: 22px; padding: 16px 18px; border-radius: 18px; border: 2px dashed color-mix(in srgb, var(--teal) 40%, var(--line)); background: color-mix(in srgb, var(--teal) 6%, var(--bg)) }
 .jump-card p { margin: 0; color: var(--soft) }
 .jump-lvs { display: flex; flex-wrap: wrap; gap: 8px }
