@@ -19,14 +19,18 @@ type Row = {
   ui: State['ui']; goal: number; xp: number; done: Record<string, number>; words: string[]
   streak: number; best: number; last_day: string; today_xp: number; today_day: string
   srs?: State['srs']
+  prefs?: { course?: State['course']; py?: boolean; exams?: State['exams'] }
 }
 const toRow = (s: State): Row => ({
   ui: s.ui, goal: s.goal, xp: s.xp, done: s.done, words: s.words, streak: s.streak, best: s.best,
   last_day: s.lastDay, today_xp: s.todayXp, today_day: s.todayDay,
   // Sent only once the database has the srs column (migration 0002), so older databases keep syncing.
   ...(hasSrs ? { srs: s.srs } : {}),
+  // Likewise prefs, once migration 0004 has added the column.
+  ...(hasPrefs ? { prefs: { course: s.course, py: s.py, exams: s.exams } } : {}),
 })
 let hasSrs = false
+let hasPrefs = false
 
 /** Per word, keep the card reviewed most recently (the later due date). */
 const mergeSrs = (a: State['srs'], b: State['srs']) => {
@@ -37,6 +41,11 @@ const mergeSrs = (a: State['srs'], b: State['srs']) => {
 
 /** Merge what the server has with what this device has: nothing learnt is lost. */
 const merge = (s: State, r: Row): Partial<State> => {
+  const p = r.prefs || {}
+  // A device with no lessons done yet takes the course and settings saved on the account.
+  const blank = !Object.keys(s.done).length
+  const exams = { ...p.exams }
+  for (const k in s.exams) exams[k] = Math.max(exams[k] || 0, s.exams[k])
   const done = { ...r.done }
   for (const k in s.done) done[k] = Math.max(done[k] || 0, s.done[k])
   const newer = (r.last_day || '') > (s.lastDay || '') ? 'r' : 's'
@@ -48,6 +57,8 @@ const merge = (s: State, r: Row): Partial<State> => {
     words: [...new Set([...r.words, ...s.words])],
     best: Math.max(s.best, r.best),
     srs: mergeSrs(s.srs, r.srs || {}),
+    exams,
+    ...(blank && p.course ? { course: p.course, py: p.py ?? s.py } : {}),
     ...(newer === 'r'
       ? { streak: r.streak, lastDay: r.last_day, todayXp: r.today_xp, todayDay: r.today_day }
       : {}),
@@ -61,6 +72,7 @@ const pull = async () => {
   const { data } = await sb.from('profiles').select('*').eq('id', session.user.id).maybeSingle()
   if (data) {
     hasSrs = 'srs' in data
+    hasPrefs = 'prefs' in data
     set((s) => merge(s, data as Row))
   }
   pulling = false

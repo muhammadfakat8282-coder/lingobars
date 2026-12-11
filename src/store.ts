@@ -110,6 +110,16 @@ export const finishReview = (xp: number, results: Record<string, boolean>) =>
     return { ...credit(s, xp), srs }
   })
 
+/** A passed placement test: the lessons before the level count as done, their words as met. */
+export const placeAt = (ids: string[], words: string[], xp: number) =>
+  set((s) => {
+    const srs = { ...s.srs }
+    for (const w of words) srs[w] ??= { b: 1, due: dayNum() + 1 }
+    const done = { ...s.done }
+    for (const id of ids) done[id] ||= 1
+    return { ...credit(s, xp), done, words: [...new Set([...s.words, ...words])], srs }
+  })
+
 /** A finished practice test: XP, and the best score of its level. */
 export const finishExam = (level: number, score: number, xp: number) =>
   set((s) => ({ ...credit(s, xp), exams: { ...s.exams, [level]: Math.max(s.exams?.[level] ?? 0, score) } }))

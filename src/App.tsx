@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Lesson as LessonT } from './types'
 import { t } from './i18n'
-import { finishExam, finishLesson, finishReview, getState, useStore } from './store'
+import { finishExam, finishLesson, finishReview, getState, placeAt, useStore } from './store'
 import { makeReview, pickWords, type Word } from './review'
 import { markActive } from './reminder'
 import { Words } from './screens/Words'
@@ -10,6 +10,7 @@ import { Onboarding, Path, Profile, Results, TopStats } from './screens/Screens'
 import { Talk } from './screens/Cloud'
 import { ExamHub, ExamResult, ExamRun } from './screens/Exam'
 import { makeExam, scoreExam, type Answer, type Exam } from './exam'
+import { JUMP_HEARTS, makeJump, type Jump } from './jump'
 import { Stories, StoryReader } from './screens/Stories'
 import type { Story } from './course/stories'
 import './cloud'
@@ -34,6 +35,7 @@ export default function App() {
   // The words of the last practice chosen from a list, so Retry practises the same words.
   const chosen = useRef<Word[] | null>(null)
   const startReview = (words?: Word[]) => {
+    setJump(null)
     const st = getState()
     chosen.current = words ?? null
     const { lesson, keys } = makeReview(words ?? pickWords(st), st.words, st.course)
@@ -41,7 +43,17 @@ export default function App() {
     setRun((r) => r + 1)
     setLesson(lesson)
   }
+  // A placement test in progress: the level it leads to and what a pass unlocks.
+  const [jump, setJump] = useState<Jump | null>(null)
+  const startJump = (level: string) => {
+    review.current = null
+    const j = makeJump(getState().course, level)
+    setJump(j)
+    setRun((r) => r + 1)
+    setLesson(j.lesson)
+  }
   const startLesson = (l: LessonT) => {
+    setJump(null)
     review.current = null
     setRun((r) => r + 1)
     setLesson(l)
@@ -107,13 +119,19 @@ export default function App() {
         lesson={lesson}
         lang={lang}
         onExit={() => setLesson(null)}
-        onRetry={() => (review.current ? startReview(chosen.current ?? undefined) : setRun((r) => r + 1))}
+        hearts={jump ? JUMP_HEARTS : undefined}
+        once={!!jump}
+        onRetry={() => (jump ? startJump(jump.level) : review.current ? startReview(chosen.current ?? undefined) : setRun((r) => r + 1))}
         onAnswer={(src, ok) => {
           const k = review.current?.keys[src]
           if (k && review.current!.results[k] !== false) review.current!.results[k] = ok
         }}
         onDone={(o) => {
-          if (review.current) finishReview(o.xp, review.current.results)
+          if (jump) {
+            placeAt(jump.ids, jump.words, 20)
+            o = { ...o, xp: 20, words: [], jump: jump.level }
+            setJump(null)
+          } else if (review.current) finishReview(o.xp, review.current.results)
           else finishLesson(lesson.id, o.xp, o.words)
           markActive()
           setOutcome(o)
@@ -150,7 +168,7 @@ export default function App() {
           <TopStats />
         </header>
         <main className="content">
-          {view === 'learn' && (hub && s.course === 'zh' ? <ExamHub onStart={(lv) => (setRun((r) => r + 1), setExam(makeExam(lv)))} onBack={() => setHub(false)} /> : <Path onStart={startLesson} onReview={() => startReview()} onExam={() => setHub(true)} />)}
+          {view === 'learn' && (hub && s.course === 'zh' ? <ExamHub onStart={(lv) => (setRun((r) => r + 1), setExam(makeExam(lv)))} onBack={() => setHub(false)} /> : <Path onStart={startLesson} onReview={() => startReview()} onExam={() => setHub(true)} onJump={startJump} />)}
           {view === 'words' && <Words onPractice={() => startReview()} onStart={startLesson} onPracticeWords={startReview} />}
           {view === 'stories' && <Stories onOpen={setStory} />}
           {view === 'talk' && <Talk onAccount={() => setTab('me')} />}

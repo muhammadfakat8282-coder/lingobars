@@ -533,3 +533,9 @@ button.flag:hover { background: var(--line) }
 .hsk-sum .btn { width: auto }
 .hsk-list li.new { opacity: .78 }
 .hsk-lists > .btn.ghost { align-self: center; width: auto }
+.jump-card { display: flex; flex-direction: column; gap: 8px; margin-bottom: 22px; padding: 16px 18px; border-radius: 18px; border: 2px dashed color-mix(in srgb, var(--teal) 40%, var(--line)); background: color-mix(in srgb, var(--teal) 6%, var(--bg)) }
+.jump-card p { margin: 0; color: var(--soft) }
+.jump-lvs { display: flex; flex-wrap: wrap; gap: 8px }
+.jump-lvs .btn { width: auto; border: 2px solid var(--line); background: var(--card); color: var(--teal-d); font-weight: 800 }
+.lv-jump { margin-top: 10px; font: inherit; font-weight: 800; font-size: 14px; color: #fff; background: #ffffff2e; border: 1.5px solid #ffffff80; border-radius: 12px; padding: 7px 12px; cursor: pointer }
+.lv-jump:hover { background: #ffffff45 }

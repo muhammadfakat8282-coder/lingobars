@@ -6,6 +6,7 @@ import { reset, set, useStore } from '../store'
 import { Mascot } from '../components/Mascot'
 import { Book, Cards, Check, Clock, Fire, Gem, Lock, Star, Target } from '../components/Icons'
 import { dueWords } from '../review'
+import { levelsOf } from '../jump'
 import type { Outcome } from './Lesson'
 import { AccountCard, AuthBox } from './Cloud'
 import { cloudOn, useSession } from '../cloud'
@@ -79,7 +80,7 @@ export function TopStats() {
   )
 }
 
-export function Path({ onStart, onReview, onExam }: { onStart: (l: Lesson) => void; onReview: () => void; onExam: () => void }) {
+export function Path({ onStart, onReview, onExam, onJump }: { onStart: (l: Lesson) => void; onReview: () => void; onExam: () => void; onJump: (level: string) => void }) {
   const s = useStore()
   const lang = s.ui!
   const [open, setOpen] = useState<string | null>(null)
@@ -88,8 +89,44 @@ export function Path({ onStart, onReview, onExam }: { onStart: (l: Lesson) => vo
   const firstOpen = LESSONS[s.course].findIndex((l) => !l.read && !s.done[l.id])
   let n = 0
   const due = dueWords(s).length
+  const [ask, setAsk] = useState<string | null>(null)
+  const levels = levelsOf(s.course)
+  // A level can be jumped to while the path has not reached its first lesson yet.
+  const firstOf = (lv: string) => LESSONS[s.course].findIndex((l) => course.units.find((u) => u.lessons.includes(l))!.level === lv)
+  const ahead = (lv: string) => firstOpen !== -1 && firstOf(lv) > firstOpen
+  const fresh = !LESSONS[s.course].some((l) => s.done[l.id])
   return (
     <div className="path">
+      {fresh && (
+        <div className="jump-card">
+          <b>{t(lang, 'jumpQ')}</b>
+          <p>{t(lang, 'jumpQTx')}</p>
+          <div className="jump-lvs">
+            {levels.slice(1).map((lv) => (
+              <button key={lv} className="btn sm" onClick={() => setAsk(lv)}>
+                {lv}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+      {ask && (
+        <div className="modal" onClick={(e) => e.target === e.currentTarget && setAsk(null)}>
+          <div className="modal-box">
+            <Mascot mood="talk" size={100} />
+            <h3>
+              {t(lang, 'jumpT')} {ask}
+            </h3>
+            <p>{t(lang, 'jumpTx')}</p>
+            <button className="btn primary" onClick={() => (onJump(ask), setAsk(null))}>
+              {t(lang, 'jumpGo')}
+            </button>
+            <button className="btn ghost" onClick={() => setAsk(null)}>
+              {t(lang, 'cancel')}
+            </button>
+          </div>
+        </div>
+      )}
       {due >= 4 && (
         <button className="rv-banner" onClick={onReview}>
           <Cards size={30} />
@@ -115,6 +152,11 @@ export function Path({ onStart, onReview, onExam }: { onStart: (l: Lesson) => vo
               </small>
               <h2>{tr(lang, u.title)}</h2>
               <p>{tr(lang, u.desc)}</p>
+              {ui > 0 && course.units[ui - 1].level !== u.level && ahead(u.level) && (
+                <button className="lv-jump" onClick={() => setAsk(u.level)}>
+                  ⏩ {t(lang, 'jumpBtn')}
+                </button>
+              )}
             </div>
             <Book size={30} />
           </div>
@@ -171,7 +213,7 @@ export function Results({ o, lang, onNext }: { o: Outcome; lang: UiLang; onNext:
         ))}
       </div>
       <Mascot mood="happy" size={170} className="hop" />
-      <h1>{t(lang, o.story ? 'storyDone' : 'lessonDone')}</h1>
+      <h1>{o.jump ? `${t(lang, 'jumpDone')}: ${o.jump}` : t(lang, o.story ? 'storyDone' : 'lessonDone')}</h1>
       <div className="cards">
         <div className="sc apricot">
           <small>XP</small>

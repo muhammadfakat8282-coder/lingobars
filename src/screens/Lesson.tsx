@@ -11,16 +11,17 @@ const HEARTS = 5
 const PASSIVE = new Set<Ex['k']>(['new', 'tip'])
 const SELF_DONE = new Set<Ex['k']>(['match', 'speak'])
 
-export type Outcome = { xp: number; accuracy: number; seconds: number; words: string[]; story?: true }
+export type Outcome = { xp: number; accuracy: number; seconds: number; words: string[]; story?: true; jump?: string }
 
 type Item = { uid: number; src: number; ex: Ex }
 
 
-export function Lesson({ lesson, lang, onExit, onRetry, onDone, onAnswer }: { lesson: LessonT; lang: UiLang; onExit: () => void; onRetry: () => void; onDone: (o: Outcome) => void; onAnswer?: (src: number, ok: boolean) => void }) {
+/** `hearts`: how many mistakes end the lesson. `once`: a wrong answer does not come back (tests). */
+export function Lesson({ lesson, lang, onExit, onRetry, onDone, onAnswer, hearts: maxHearts = HEARTS, once = false }: { lesson: LessonT; lang: UiLang; onExit: () => void; onRetry: () => void; onDone: (o: Outcome) => void; onAnswer?: (src: number, ok: boolean) => void; hearts?: number; once?: boolean }) {
   const uid = useRef(0)
   const [queue, setQueue] = useState<Item[]>(() => lesson.ex.map((ex, src) => ({ uid: uid.current++, src, ex })))
   const [pos, setPos] = useState(0)
-  const [hearts, setHearts] = useState(HEARTS)
+  const [hearts, setHearts] = useState(maxHearts)
   const [fb, setFb] = useState<null | { ok: boolean; solution?: string; praise: string }>(null)
   const [check, setCheckState] = useState<null | (() => Result)>(null)
   const [cleared, setCleared] = useState<Set<number>>(new Set())
@@ -56,7 +57,7 @@ export function Lesson({ lesson, lang, onExit, onRetry, onDone, onAnswer }: { le
         }
         setCombo(0)
         // The same exercise comes back at the end, so it is learnt, not skipped.
-        if (r.noPenalty) setCleared((c) => new Set(c).add(item.src))
+        if (r.noPenalty || once) setCleared((c) => new Set(c).add(item.src))
         else setQueue((q) => [...q, { uid: uid.current++, src: item.src, ex: item.ex }])
       }
       setFb({ ok: r.ok, solution: r.solution, praise: praise[Math.floor(Math.random() * praise.length)] })
