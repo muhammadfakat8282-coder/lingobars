@@ -5,10 +5,11 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b && vite build && npm run seo",
     "lint": "oxlint",
     "preview": "vite preview",
-    "pinyin": "esbuild scripts/pinyin.ts --bundle --platform=node --format=esm --log-level=error --outfile=node_modules/.cache/pinyin.mjs && node node_modules/.cache/pinyin.mjs"
+    "pinyin": "esbuild scripts/pinyin.ts --bundle --platform=node --format=esm --log-level=error --outfile=node_modules/.cache/pinyin.mjs && node node_modules/.cache/pinyin.mjs",
+    "seo": "esbuild scripts/seo.ts --bundle --platform=node --format=esm --log-level=error --loader:.json=json --define:import.meta.env={} --outfile=node_modules/.cache/seo.mjs && node node_modules/.cache/seo.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",

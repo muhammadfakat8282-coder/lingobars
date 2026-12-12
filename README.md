@@ -141,6 +141,13 @@ Free: every lesson, review, word list, story and game, all offline; for now also
 - Migration `0007_mail.sql` adds `mail_log` (each kind is sent once), `mail_optout`, and a pg_cron job that calls the function every 15 minutes. Every email has a signed one-click unsubscribe link.
 - Links in emails open the web app; `/?premium=1` opens the Premium page. This is how store-app users can reach payment without a payment button inside the app.
 
+## Landing page and SEO
+
+- New visitors at `/` see a landing page (Tajik); `/ru/` is the Russian one. The CTA opens the app with `/?app=1&lang=tg|ru`, which preselects the UI language. Returning learners (saved progress, `?app`, `?premium`, or the installed app) skip the landing and go straight to the app. The app code itself is unchanged.
+- Texts, meta tags (Open Graph, hreflang), JSON-LD and the gate script live in `scripts/landing.ts`; `vite.config.ts` injects them into `index.html`.
+- `scripts/seo.ts` runs after `vite build` (`npm run seo`) and writes static pages: `/ru/`, `/words/`, `/hsk/1/`…`/hsk/6/` (hanzi, pinyin, Tajik, Russian) and `/english/a1/`…`/english/c1/`, plus `sitemap.xml` and `robots.txt`. The service worker does not take over these paths.
+- Images: `public/og.jpg` (link preview), `public/bars.svg`, `public/shots/*` (screenshots on the landing).
+
 ## Daily reminder
 
 Profile → *Daily reminder*: the learner picks a time; if they have not practised by then, a push notification comes (Web Push, no third-party service).

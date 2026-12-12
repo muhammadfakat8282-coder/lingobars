@@ -396,7 +396,14 @@ function ReminderCard() {
 }
 
 export function Onboarding() {
-  const [lang, setLang] = useState<UiLang | null>(null)
+  // From the landing page (?lang=tg|ru) the language is already chosen.
+  const [lang, setLang] = useState<UiLang | null>(() => {
+    const q = new URLSearchParams(location.search).get('lang')
+    return q === 'tg' || q === 'ru' ? q : null
+  })
+  useEffect(() => {
+    if (new URLSearchParams(location.search).has('lang')) history.replaceState(null, '', location.pathname)
+  }, [])
   const [goal, setGoal] = useState(10)
   const [step, setStep] = useState<'course' | 'goal' | 'acc'>('course')
   const session = useSession()
