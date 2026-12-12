@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react'
 import { sb } from './cloud'
-import { PAYWALL_ON, SUPABASE_ANON_KEY, SUPABASE_URL } from './config'
+import { EXAMS_PREMIUM, PAYWALL_ON, SUPABASE_ANON_KEY, SUPABASE_URL } from './config'
 import { scoreKey } from './exam'
 import type { State } from './store'
 
@@ -69,4 +69,4 @@ export const usePremiumOpen = () => {
 
 /** Free learners take each level test once; Premium (or no paywall yet) retakes as often as wanted. */
 export const canTakeExam = (s: State, level: string) =>
-  !PAYWALL_ON || active() || s.exams?.[scoreKey(level)] === undefined
+  !PAYWALL_ON || !EXAMS_PREMIUM || active() || s.exams?.[scoreKey(level)] === undefined

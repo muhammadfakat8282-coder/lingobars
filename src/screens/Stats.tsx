@@ -7,6 +7,7 @@ import { levelsOf } from '../jump'
 import { scoreKey, maxScore } from '../exam'
 import { missOf } from '../mistakes'
 import { usePremiumOpen } from '../premium'
+import { STATS_PREMIUM } from '../config'
 import { Tx } from '../components/Tx'
 import { Gem } from '../components/Icons'
 
@@ -16,7 +17,7 @@ const WEEKDAY = { tg: ['Яш', 'Дш', 'Сш', 'Чш', 'Пш', 'Ҷм', 'Шб'], 
 export function Stats({ onBack, onPremium, onPractice }: { onBack: () => void; onPremium: () => void; onPractice: (ws: Word[]) => void }) {
   const s = useStore()
   const lang = s.ui!
-  const open = usePremiumOpen()
+  const open = usePremiumOpen() || !STATS_PREMIUM
   const today = dayNum()
   const xpOn = (d: number) => s.hist?.[d] ?? 0
   const days = Array.from({ length: 7 }, (_, i) => today - 6 + i)
@@ -155,7 +156,7 @@ export function Stats({ onBack, onPremium, onPractice }: { onBack: () => void; o
 export function StatsCard({ onOpen }: { onOpen: () => void }) {
   const s = useStore()
   const lang = s.ui!
-  const open = usePremiumOpen()
+  const open = usePremiumOpen() || !STATS_PREMIUM
   return (
     <button className="prem-card stats-card" onClick={onOpen}>
       <span aria-hidden="true" className="sc-ic">

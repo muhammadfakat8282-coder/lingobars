@@ -3,7 +3,7 @@ import { t, type Key } from '../i18n'
 import { useStore } from '../store'
 import { useSession } from '../cloud'
 import { startPay, usePremium, type Gate, type Plan } from '../premium'
-import { ALIF_ON, PAYWALL_ON, PREMIUM_PRICE, STORIES_PREMIUM } from '../config'
+import { ALIF_ON, EXAMS_PREMIUM, PAYWALL_ON, PREMIUM_PRICE, STATS_PREMIUM, STORIES_PREMIUM } from '../config'
 import { Mascot } from '../components/Mascot'
 import { Check, Gem } from '../components/Icons'
 
@@ -35,10 +35,10 @@ export function Premium({ onBack, checking }: { onBack: () => void; checking?: '
   const rows: Row[] = [
     { k: STORIES_PREMIUM ? 'premF1' : 'premF1s', free: true, prem: true },
     ...(STORIES_PREMIUM ? [{ k: 'premF7' as const, free: 'premFirstStory' as const, prem: 'premAll' as const }] : []),
-    { k: 'premF2', free: 'premOnce', prem: 'premUnlimited' },
+    ...(EXAMS_PREMIUM ? [{ k: 'premF2' as const, free: 'premOnce' as const, prem: 'premUnlimited' as const }] : []),
     { k: 'premF4', free: 'premDaily', prem: 'premUnlimited' },
     { k: 'premF6', free: 5, prem: 'premUnlimited' },
-    { k: 'premF8', free: null, prem: true },
+    ...(STATS_PREMIUM ? [{ k: 'premF8' as const, free: null, prem: true as const }] : []),
   ]
   const cell = (v: Cell) => (v === true ? <Check size={20} className="c-teal" /> : v === null ? '—' : typeof v === 'number' ? v : t(lang, v))
   return (
