@@ -35,3 +35,17 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+  indexnow:
+    needs: deploy
+    runs-on: ubuntu-latest
+    steps:
+      - name: Tell Yandex and Bing about the pages (IndexNow)
+        run: |
+          sleep 60
+          P='"https://lingobars.com/","https://lingobars.com/ru/","https://lingobars.com/words/"'
+          for l in 1 2 3 4 5 6; do P="$P,\"https://lingobars.com/hsk/$l/\""; done
+          for l in a1 a2 b1 b2 c1; do P="$P,\"https://lingobars.com/english/$l/\""; done
+          B="{\"host\":\"lingobars.com\",\"key\":\"e9e9150f9b33515ffddaf5be5573f76f\",\"keyLocation\":\"https://lingobars.com/e9e9150f9b33515ffddaf5be5573f76f.txt\",\"urlList\":[$P]}"
+          for e in https://yandex.com/indexnow https://api.indexnow.org/indexnow; do
+            curl -s -o /dev/null -w "$e %{http_code}\n" -X POST "$e" -H 'Content-Type: application/json; charset=utf-8' --data "$B" || true
+          done

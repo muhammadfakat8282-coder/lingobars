@@ -148,6 +148,8 @@ Free: every lesson, review, word list, story and game, all offline; for now also
 - `scripts/seo.ts` runs after `vite build` (`npm run seo`) and writes static pages: `/ru/`, `/words/`, `/hsk/1/`…`/hsk/6/` (hanzi, pinyin, Tajik, Russian) and `/english/a1/`…`/english/c1/`, plus `sitemap.xml` and `robots.txt`. The service worker does not take over these paths.
 - Images: `public/og.jpg` (link preview), `public/bars.svg`, `public/shots/*` (screenshots on the landing).
 
+- After every deploy the workflow sends the page list to Yandex and Bing with IndexNow (key file in `public/`).
+
 ## Daily reminder
 
 Profile → *Daily reminder*: the learner picks a time; if they have not practised by then, a push notification comes (Web Push, no third-party service).
