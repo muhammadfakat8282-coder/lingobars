@@ -158,6 +158,11 @@ Free: every lesson, review, word list, story and game, all offline; for now also
 - For now `PAYWALL_ON` is off: everything is free for everyone (5 hearts a lesson) and Premium is shown nowhere.
 - The store app marks itself (`lingobars:store` in localStorage) and then shows no Premium or prices and locks nothing (`IN_STORE` in `src/config.ts`): Play allows only Google Play billing for digital goods.
 
+## Privacy and account deletion
+
+- `/privacy/` (written by `scripts/seo.ts`): the privacy policy in Tajik and Russian; Google Play needs its URL. `/privacy/#delete` explains account deletion.
+- Profile → Account → *Delete account* calls the `bars-delete` function (Verify JWT on, no secrets), which deletes the auth user; every table with learner data cascades. Progress on the device stays.
+
 ## Daily reminder
 
 Profile → *Daily reminder*: the learner picks a time; if they have not practised by then, a push notification comes (Web Push, no third-party service).

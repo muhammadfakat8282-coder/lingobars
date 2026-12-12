@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { t } from '../i18n'
 import { useStore } from '../store'
-import { cloudOn, resetPassword, signIn, signOut, signUp, useSession } from '../cloud'
+import { cloudOn, deleteAccount, resetPassword, signIn, signOut, signUp, useSession } from '../cloud'
 import type { UiLang } from '../types'
 
 /** Sign in / sign up with email and password. */
@@ -81,6 +81,9 @@ export function AccountCard() {
           <p className="hint left">☁️ {t(lang, 'synced')}</p>
           <button className="btn ghost" onClick={() => signOut()}>
             {t(lang, 'signOut')}
+          </button>
+          <button className="link danger" onClick={async () => confirm(t(lang, 'delAsk')) && !(await deleteAccount()) && alert(t(lang, 'delFail'))}>
+            {t(lang, 'delAcc')}
           </button>
         </div>
       ) : (

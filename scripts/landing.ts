@@ -136,6 +136,7 @@ export const CSS = `
 .lg-end p{font-size:22px;font-weight:700;margin:0 0 20px}
 .lg-foot{border-top:1px solid var(--line);padding:22px 0 40px;color:var(--soft);font-size:14px;display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:center}
 .lg-foot a{color:var(--soft)}
+.pg-text{max-width:720px}.pg-text h2{font-size:20px;margin:26px 0 6px}.pg-text p{line-height:1.6;margin:6px 0}.pg-text hr{border:0;border-top:1px solid var(--line);margin:40px 0}
 @media (max-width:720px){.lg-hero{grid-template-columns:1fr;text-align:center;padding-top:10px}.lg-hero img{max-width:200px;grid-row:1}.lg-cta{display:block;text-align:center}}
 .pg h1{font-size:clamp(28px,4vw,40px);line-height:1.15;margin:10px 0 12px}
 .pg .lead{color:var(--soft);font-size:17px;margin:0 0 6px}
@@ -164,7 +165,7 @@ export const landingBody = (lang: Lang) => {
 <section class="lg-sec"><h2>${esc(c.listsH)}</h2><p style="text-align:center;color:var(--soft)">${esc(c.listsTx)}</p><div class="lg-lists">${LISTS.map((l) => `<a href="/${l.path}">${l.label}</a>`).join('')}</div></section>
 <section class="lg-sec lg-faq"><h2>${esc(c.faqH)}</h2>${c.faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</section>
 <section class="lg-end"><p>${esc(c.end)}</p><a class="lg-cta" href="${start(lang)}">${esc(c.cta)}</a></section>
-<footer class="lg-foot"><span>© ${new Date().getFullYear()} Lingobars</span><a href="/" hreflang="tg">Тоҷикӣ</a><a href="/ru/" hreflang="ru">Русский</a></footer>
+<footer class="lg-foot"><span>© ${new Date().getFullYear()} Lingobars</span><a href="/" hreflang="tg">Тоҷикӣ</a><a href="/ru/" hreflang="ru">Русский</a><a href="/privacy/">Махфият · Конфиденциальность</a></footer>
 </div></div>`
 }
 

@@ -36,7 +36,7 @@ export default defineConfig({
         maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,
         importScripts: ['push-sw.js'],
         // Static pages written after the build (scripts/seo.ts): load them, never the app, when visited.
-        navigateFallbackDenylist: [/^\/ru\//, /^\/hsk\//, /^\/english\//, /^\/words\//, /\.(xml|txt)$/],
+        navigateFallbackDenylist: [/^\/ru\//, /^\/privacy\//, /^\/hsk\//, /^\/english\//, /^\/words\//, /\.(xml|txt)$/],
         runtimeCaching: [
           {
             urlPattern: /^https:\/\/fonts\.(googleapis|gstatic)\.com\/.*/,

@@ -116,5 +116,17 @@ export const signUp = (email: string, password: string) =>
   sb!.auth.signUp({ email, password, options: { emailRedirectTo: location.origin + location.pathname } })
 export const signIn = (email: string, password: string) => sb!.auth.signInWithPassword({ email, password })
 export const signOut = () => sb!.auth.signOut()
+/** Deletes the account and its data on the server (bars-delete), then signs out. Progress on this device stays. */
+export const deleteAccount = async () => {
+  const { data } = await sb!.auth.getSession()
+  if (!data.session) return false
+  const res = await fetch(`${SUPABASE_URL}/functions/v1/bars-delete`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${data.session.access_token}`, apikey: SUPABASE_ANON_KEY },
+  }).catch(() => null)
+  if (!res?.ok) return false
+  await sb!.auth.signOut({ scope: 'local' })
+  return true
+}
 export const resetPassword = (email: string) =>
   sb!.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname })
