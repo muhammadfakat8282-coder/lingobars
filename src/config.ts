@@ -6,6 +6,8 @@ export const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY || ''
 // Premium. While PAYWALL_ON is false nothing is locked and everyone gets every feature.
 // On: free learners take each test once, practise mistakes once a day and have 5 hearts a lesson.
 export const PAYWALL_ON = true
+// Stories beyond the first of each level need Premium: off for now, every story is free.
+export const STORIES_PREMIUM = false
 // Paying with Alif (the alif-pay function): on once Alif has given the terminal and its secrets are set.
 export const ALIF_ON = false
 // Shown on the Premium page. The amount actually charged is set in supabase/functions/alif-pay: change both.

@@ -8,6 +8,7 @@ import { ZH_STORIES } from '../course/zh_stories'
 import { Tx } from '../components/Tx'
 import { Check, Close, Gem, Speaker } from '../components/Icons'
 import { usePremiumOpen } from '../premium'
+import { STORIES_PREMIUM } from '../config'
 import { Mascot } from '../components/Mascot'
 import type { Outcome } from './Lesson'
 
@@ -44,8 +45,8 @@ export function Stories({ onOpen, onPremium }: { onOpen: (s: Story) => void; onP
           <h3>{lv}</h3>
           <div className="st-grid">
             {list.filter((x) => x.level === lv).map((x, i) => {
-              // The first story of each level is free; the rest need Premium (stories already read stay open).
-              const locked = i > 0 && !premOpen && !s.done[x.id]
+              // With STORIES_PREMIUM: the first story of each level is free, the rest need Premium (stories already read stay open).
+              const locked = STORIES_PREMIUM && i > 0 && !premOpen && !s.done[x.id]
               return (
                 <button key={x.id} className={`st-card ${s.done[x.id] ? 'done' : ''} ${locked ? 'locked' : ''}`} onClick={() => (locked ? onPremium() : onOpen(x))}>
                   <Cover story={x} lang={lang} small />

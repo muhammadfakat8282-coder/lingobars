@@ -3,7 +3,7 @@ import { t, type Key } from '../i18n'
 import { useStore } from '../store'
 import { useSession } from '../cloud'
 import { startPay, usePremium, type Gate, type Plan } from '../premium'
-import { ALIF_ON, PAYWALL_ON, PREMIUM_PRICE } from '../config'
+import { ALIF_ON, PAYWALL_ON, PREMIUM_PRICE, STORIES_PREMIUM } from '../config'
 import { Mascot } from '../components/Mascot'
 import { Check, Gem } from '../components/Icons'
 
@@ -33,8 +33,8 @@ export function Premium({ onBack, checking }: { onBack: () => void; checking?: '
     startPay(plan, gate).catch(() => (setBusy(false), setErr(true)))
   }
   const rows: Row[] = [
-    { k: 'premF1', free: true, prem: true },
-    { k: 'premF7', free: 'premFirstStory', prem: 'premAll' },
+    { k: STORIES_PREMIUM ? 'premF1' : 'premF1s', free: true, prem: true },
+    ...(STORIES_PREMIUM ? [{ k: 'premF7' as const, free: 'premFirstStory' as const, prem: 'premAll' as const }] : []),
     { k: 'premF2', free: 'premOnce', prem: 'premUnlimited' },
     { k: 'premF4', free: 'premDaily', prem: 'premUnlimited' },
     { k: 'premF6', free: 5, prem: 'premUnlimited' },
