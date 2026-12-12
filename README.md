@@ -152,10 +152,9 @@ Free: every lesson, review, word list, story and game, all offline; for now also
 
 ## Android app (Google Play)
 
-- `android/` is a Trusted Web Activity made with Bubblewrap: package `com.lingobars.app`, it opens `https://lingobars.com/?store=1`. Site changes reach the app at once; rebuild only to change the app itself (icon, name, version).
-- Build: Actions → *Android app* → Run workflow. It makes a release `android-<versionCode>` with `lingobars.aab` (upload to Play) and `lingobars.apk`. Raise `versionCode` in `android/app/build.gradle` before each new upload.
-- Signing: the upload key is in the repository secrets `ANDROID_KEYSTORE_B64` and `ANDROID_KEYSTORE_PASSWORD`, never in the repository.
-- `public/.well-known/assetlinks.json` links the app to the site (no browser bar). It needs two SHA-256 fingerprints: the upload key's and the Play app signing key's (Play Console → Test and release → App integrity). Don't remove either.
+- Made with PWABuilder (pwabuilder.com → lingobars.com → Android). Package `com.lingobars.app`, start URL `/?store=1`. It opens the site, so site changes reach the app at once.
+- PWABuilder's signing key (`signing.keystore`, `signing-key-info.txt`) is kept by the owner, never in the repository.
+- `public/.well-known/assetlinks.json` links the app to the site (no browser bar). It needs two SHA-256 fingerprints: PWABuilder's key and the Play app signing key (Play Console → Test and release → App integrity). Don't remove either.
 - The store app marks itself (`lingobars:store` in localStorage) and then shows no Premium or prices and locks nothing (`IN_STORE` in `src/config.ts`): Play allows only Google Play billing for digital goods.
 
 ## Daily reminder
