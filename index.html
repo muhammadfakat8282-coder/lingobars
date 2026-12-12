@@ -16,7 +16,40 @@
   </head>
   <body>
     <!--landing-->
+    <!-- Opening animation for the app (not the landing page): once per session, until the app has drawn and the animation has played. -->
+    <div id="splash" aria-hidden="true"><img src="/bars.svg" alt="" width="150" height="150"><b>Lingo<i>bars</i></b><span></span></div>
+    <style>
+      #splash{display:none}
+      html.in-app.splash #splash{display:flex;position:fixed;inset:0;z-index:9999;background:#fff;flex-direction:column;align-items:center;justify-content:center;gap:14px;transition:opacity .35s ease}
+      html.in-app.splash.splash-out #splash{opacity:0;pointer-events:none}
+      #splash img{animation:sp-pop .7s cubic-bezier(.3,1.6,.5,1) both,sp-bob 1.6s ease-in-out .7s infinite}
+      #splash b{font:800 38px Rubik,system-ui,sans-serif;color:#12a4a0;letter-spacing:.5px;animation:sp-up .5s ease-out .35s both}
+      #splash i{font-style:normal;color:#ff9b3d}
+      #splash span{width:120px;height:6px;border-radius:3px;background:#e6f4f3;overflow:hidden;animation:sp-up .4s ease-out .55s both}
+      #splash span::after{content:"";display:block;height:100%;width:40%;border-radius:3px;background:#12a4a0;animation:sp-bar 1s ease-in-out infinite}
+      @keyframes sp-pop{0%{transform:scale(.2) translateY(60px);opacity:0}100%{transform:none;opacity:1}}
+      @keyframes sp-bob{50%{transform:translateY(-6px) rotate(-2deg)}}
+      @keyframes sp-up{0%{transform:translateY(14px);opacity:0}100%{transform:none;opacity:1}}
+      @keyframes sp-bar{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}
+      @media (prefers-color-scheme:dark){html.in-app.splash #splash{background:#12161f}#splash b{color:#5fd6d2}#splash span{background:#1e2633}}
+      @media (prefers-reduced-motion:reduce){#splash *,#splash span::after{animation:none!important}}
+    </style>
     <div id="root"></div>
+    <script>
+      (function () {
+        var h = document.documentElement
+        try { if (!h.classList.contains('in-app') || sessionStorage.getItem('lb-splash')) return; sessionStorage.setItem('lb-splash', '1') } catch (e) { return }
+        h.classList.add('splash')
+        var t0 = Date.now(), done = false
+        function hide() {
+          if (done) return; done = true
+          setTimeout(function () { h.classList.add('splash-out'); setTimeout(function () { h.classList.remove('splash', 'splash-out') }, 400) }, Math.max(0, 1300 - (Date.now() - t0)))
+        }
+        var root = document.getElementById('root')
+        new MutationObserver(function (m, o) { if (root.childElementCount) { o.disconnect(); hide() } }).observe(root, { childList: true })
+        setTimeout(hide, 5000)
+      })()
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

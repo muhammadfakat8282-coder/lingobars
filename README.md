@@ -158,6 +158,10 @@ Free: every lesson, review, word list, story and game, all offline; for now also
 - For now `PAYWALL_ON` is off: everything is free for everyone (5 hearts a lesson) and Premium is shown nowhere.
 - The store app marks itself (`lingobars:store` in localStorage) and then shows no Premium or prices and locks nothing (`IN_STORE` in `src/config.ts`): Play allows only Google Play billing for digital goods.
 
+## Opening animation
+
+- `index.html` shows Bars, the logo and a loading bar when the app (not the landing) opens: once per browser session, at least 1.3 s, until React has drawn. Dark mode and reduced motion are handled.
+
 ## Privacy and account deletion
 
 - `/privacy/` (written by `scripts/seo.ts`): the privacy policy in Tajik and Russian; Google Play needs its URL. `/privacy/#delete` explains account deletion.
