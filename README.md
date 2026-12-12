@@ -155,6 +155,7 @@ Free: every lesson, review, word list, story and game, all offline; for now also
 - Made with PWABuilder (pwabuilder.com → lingobars.com → Android). Package `com.lingobars.app`, start URL `/?store=1`. It opens the site, so site changes reach the app at once.
 - PWABuilder's signing key (`signing.keystore`, `signing-key-info.txt`) is kept by the owner, never in the repository.
 - `public/.well-known/assetlinks.json` links the app to the site (no browser bar). It needs two SHA-256 fingerprints: PWABuilder's key and the Play app signing key (Play Console → Test and release → App integrity). Don't remove either.
+- For now `PAYWALL_ON` is off: everything is free for everyone and Premium is shown nowhere.
 - The store app marks itself (`lingobars:store` in localStorage) and then shows no Premium or prices and locks nothing (`IN_STORE` in `src/config.ts`): Play allows only Google Play billing for digital goods.
 
 ## Daily reminder

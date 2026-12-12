@@ -9,7 +9,8 @@ export const IN_STORE = typeof localStorage !== 'undefined' && localStorage.getI
 
 // Premium. While PAYWALL_ON is false nothing is locked and everyone gets every feature.
 // On: free learners take each test once, practise mistakes once a day and have 5 hearts a lesson.
-export const PAYWALL_ON = !IN_STORE
+// Off for now: everything is free and Premium is shown nowhere.
+export const PAYWALL_ON = false && !IN_STORE
 // Test retakes and the progress stats need Premium: off for now, both are free.
 export const EXAMS_PREMIUM = false
 export const STATS_PREMIUM = false

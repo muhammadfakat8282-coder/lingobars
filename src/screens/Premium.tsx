@@ -129,7 +129,7 @@ export function Premium({ onBack, checking }: { onBack: () => void; checking?: '
 export function PremiumCard({ onOpen }: { onOpen: () => void }) {
   const lang = useStore().ui!
   const p = usePremium()
-  if (IN_STORE) return null
+  if (IN_STORE || !PAYWALL_ON) return null
   return (
     <button className="prem-card" onClick={onOpen}>
       <Gem size={28} />
