@@ -1,0 +1,35 @@
+name: Android app
+# Builds the Google Play app (a TWA that opens lingobars.com) and attaches the .aab and .apk to a GitHub release.
+# Raise versionCode in android/app/build.gradle before each new upload to Play.
+# Run it from the Actions tab (Run workflow).
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Build
+        working-directory: android
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          echo "${{ secrets.ANDROID_KEYSTORE_B64 }}" | base64 -d > upload.keystore
+          export KEYSTORE_FILE="$PWD/upload.keystore"
+          ./gradlew --no-daemon bundleRelease assembleRelease
+          rm upload.keystore
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=$(grep -m1 versionCode android/app/build.gradle | awk '{print $2}')
+          cp android/app/build/outputs/bundle/release/app-release.aab lingobars.aab
+          cp android/app/build/outputs/apk/release/app-release.apk lingobars.apk
+          gh release delete "android-$V" -y --cleanup-tag || true
+          gh release create "android-$V" lingobars.aab lingobars.apk -t "Android $V" -n "Upload lingobars.aab to Google Play. lingobars.apk installs directly on a phone."

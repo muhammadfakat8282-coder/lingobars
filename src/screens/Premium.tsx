@@ -3,7 +3,7 @@ import { t, type Key } from '../i18n'
 import { useStore } from '../store'
 import { useSession } from '../cloud'
 import { startPay, usePremium, type Gate, type Plan } from '../premium'
-import { ALIF_ON, EXAMS_PREMIUM, PAYWALL_ON, PREMIUM_PRICE, STATS_PREMIUM, STORIES_PREMIUM } from '../config'
+import { ALIF_ON, EXAMS_PREMIUM, IN_STORE, PAYWALL_ON, PREMIUM_PRICE, STATS_PREMIUM, STORIES_PREMIUM } from '../config'
 import { Mascot } from '../components/Mascot'
 import { Check, Gem } from '../components/Icons'
 
@@ -129,6 +129,7 @@ export function Premium({ onBack, checking }: { onBack: () => void; checking?: '
 export function PremiumCard({ onOpen }: { onOpen: () => void }) {
   const lang = useStore().ui!
   const p = usePremium()
+  if (IN_STORE) return null
   return (
     <button className="prem-card" onClick={onOpen}>
       <Gem size={28} />

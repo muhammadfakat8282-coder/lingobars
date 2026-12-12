@@ -11,6 +11,7 @@ import { ExamHub, ExamResult, ExamRun } from './screens/Exam'
 import { makeExam, scoreExam, scoreKey, sourceOf, type Answer, type Exam } from './exam'
 import { JUMP_HEARTS, makeJump, type Jump } from './jump'
 import { Stories, StoryReader } from './screens/Stories'
+import { IN_STORE } from './config'
 import { Premium } from './screens/Premium'
 import { Stats } from './screens/Stats'
 import { refreshPremium, usePremiumOpen } from './premium'
@@ -43,7 +44,7 @@ export default function App() {
   const [prem, setPrem] = useState(() => {
     const q = new URLSearchParams(location.search)
     if (q.has('premium')) history.replaceState(null, '', location.pathname)
-    return q.has('paid') || q.has('premium')
+    return !IN_STORE && (q.has('paid') || q.has('premium'))
   })
   const [checking, setChecking] = useState<'wait' | 'late' | undefined>(() => (new URLSearchParams(location.search).has('paid') ? 'wait' : undefined))
   useEffect(() => {

@@ -216,6 +216,7 @@ const jsonLd = (lang: Lang) => {
  * the installed app, and links into the app (?app, ?premium, ?paid) go straight in.
  */
 export const GATE = `<script>(function(){var q=new URLSearchParams(location.search),s=null;try{s=JSON.parse(localStorage.getItem('lingobars:v1')||'null')}catch(e){}
+if(q.has('store')||document.referrer.indexOf('android-app://com.lingobars.app')===0){try{localStorage.setItem('lingobars:store','1')}catch(e){}q.delete('store');q.set('app','1')}
 var app=(s&&s.ui)||q.has('app')||q.has('premium')||q.has('paid')||matchMedia('(display-mode: standalone)').matches||navigator.standalone;
 if(app){document.documentElement.classList.add('in-app');if(q.has('app')){q.delete('app');var r=q.toString();history.replaceState(null,'',location.pathname+(r?'?'+r:''))}}})()</script>
 <style>html.in-app #landing{display:none}html:not(.in-app) #root{display:none}${CSS}</style>`
