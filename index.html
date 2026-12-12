@@ -21,19 +21,17 @@
     <div id="splash" aria-hidden="true"><img src="/bars.svg" alt="" width="150" height="150"><b>Lingo<i>bars</i></b><span></span></div>
     <style>
       #splash{display:none}
-      html.in-app.splash #splash{display:flex;position:fixed;inset:0;z-index:9999;background:#fff;flex-direction:column;align-items:center;justify-content:center;gap:14px;transition:opacity .35s ease}
+      html.in-app.splash #splash{display:flex;position:fixed;inset:0;z-index:9999;background:#12a4a0;flex-direction:column;align-items:center;justify-content:center;gap:14px;transition:opacity .35s ease}
       html.in-app.splash.splash-out #splash{opacity:0;pointer-events:none}
       #splash img{animation:sp-pop .7s cubic-bezier(.3,1.6,.5,1) both,sp-bob 1.6s ease-in-out .7s infinite}
-      #splash b{font:800 38px Rubik,system-ui,sans-serif;color:#12a4a0;letter-spacing:.5px;animation:sp-up .5s ease-out .35s both}
-      #splash i{font-style:normal;color:#ff9b3d}
-      #splash span{width:120px;height:6px;border-radius:3px;background:#e6f4f3;overflow:hidden;animation:sp-up .4s ease-out .55s both}
-      #splash span::after{content:"";display:block;height:100%;width:40%;border-radius:3px;background:#12a4a0;animation:sp-bar 1s ease-in-out infinite}
+      #splash b{font:800 38px Rubik,system-ui,sans-serif;color:#fff;letter-spacing:.5px;animation:sp-up .5s ease-out .35s both}
+      #splash i{font-style:normal;color:#ffc27a}
+      #splash span{width:120px;height:6px;border-radius:3px;background:rgba(255,255,255,.25);overflow:hidden;animation:sp-up .4s ease-out .55s both}
+      #splash span::after{content:"";display:block;height:100%;width:40%;border-radius:3px;background:#fff;animation:sp-bar 1s ease-in-out infinite}
       @keyframes sp-pop{0%{transform:scale(.2) translateY(60px);opacity:0}100%{transform:none;opacity:1}}
       @keyframes sp-bob{50%{transform:translateY(-6px) rotate(-2deg)}}
       @keyframes sp-up{0%{transform:translateY(14px);opacity:0}100%{transform:none;opacity:1}}
       @keyframes sp-bar{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}
-      @media (prefers-color-scheme:dark){html.in-app.splash:not([data-theme=light]) #splash{background:#12161f}html:not([data-theme=light]) #splash b{color:#5fd6d2}html:not([data-theme=light]) #splash span{background:#1e2633}}
-      html.in-app.splash[data-theme=dark] #splash{background:#12161f}html[data-theme=dark] #splash b{color:#5fd6d2}html[data-theme=dark] #splash span{background:#1e2633}
       @media (prefers-reduced-motion:reduce){#splash *,#splash span::after{animation:none!important}}
     </style>
     <div id="root"></div>

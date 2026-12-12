@@ -21,7 +21,7 @@ export default defineConfig({
         short_name: 'Lingobars',
         description: 'Забони англисиро бо барс омӯзед · Учите английский вместе с барсом',
         theme_color: '#12a4a0',
-        background_color: '#ffffff',
+        background_color: '#12a4a0',
         display: 'standalone',
         orientation: 'portrait',
         icons: [
