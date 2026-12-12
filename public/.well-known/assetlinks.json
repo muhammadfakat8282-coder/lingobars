@@ -1,8 +1,8 @@
 [{
-  "relation": ["delegate_permission/common.handle_all_urls"],
-  "target": {
-    "namespace": "android_app",
-    "package_name": "com.lingobars.app",
-    "sha256_cert_fingerprints": ["98:FE:2D:AC:F6:1E:DE:67:3B:B7:4F:E8:A0:A4:D5:1D:74:E5:1F:9A:9D:26:93:FA:4C:90:58:0F:56:3A:EE:17"]
-  }
-}]
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "com.lingobars.app",
+        "sha256_cert_fingerprints": ["B0:F3:A4:7E:DD:28:42:AE:0D:78:C0:8F:38:C3:C9:04:5E:3E:2C:5E:91:56:02:4C:39:03:F2:60:25:57:0C:5C"]
+      }
+    }]
