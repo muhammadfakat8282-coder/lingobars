@@ -6,6 +6,7 @@
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#12a4a0" />
+    <script>try{var t=localStorage.getItem('lingobars:theme');if(t=='light'||t=='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Lingobars" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -31,7 +32,8 @@
       @keyframes sp-bob{50%{transform:translateY(-6px) rotate(-2deg)}}
       @keyframes sp-up{0%{transform:translateY(14px);opacity:0}100%{transform:none;opacity:1}}
       @keyframes sp-bar{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}
-      @media (prefers-color-scheme:dark){html.in-app.splash #splash{background:#12161f}#splash b{color:#5fd6d2}#splash span{background:#1e2633}}
+      @media (prefers-color-scheme:dark){html.in-app.splash:not([data-theme=light]) #splash{background:#12161f}html:not([data-theme=light]) #splash b{color:#5fd6d2}html:not([data-theme=light]) #splash span{background:#1e2633}}
+      html.in-app.splash[data-theme=dark] #splash{background:#12161f}html[data-theme=dark] #splash b{color:#5fd6d2}html[data-theme=dark] #splash span{background:#1e2633}
       @media (prefers-reduced-motion:reduce){#splash *,#splash span::after{animation:none!important}}
     </style>
     <div id="root"></div>

@@ -18,8 +18,9 @@
   font: 17px/1.5 Rubik, system-ui, -apple-system, 'Segoe UI', sans-serif;
   -webkit-tap-highlight-color: transparent;
 }
+/* Night mode: the system setting, unless the learner picked day or night in the profile (data-theme on <html>). */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme=light]) {
     --bg: #12161f;
     --card: #1b212d;
     --ink: #eef1f6;
@@ -29,6 +30,17 @@
     --rose-l: #3a1d22;
   }
 }
+:root[data-theme=dark] {
+  --bg: #12161f;
+  --card: #1b212d;
+  --ink: #eef1f6;
+  --soft: #9aa3b5;
+  --line: #2a3242;
+  --teal-l: #123634;
+  --rose-l: #3a1d22;
+}
+:root[data-theme=light] { color-scheme: light }
+:root[data-theme=dark] { color-scheme: dark }
 * { box-sizing: border-box; min-width: 0 }
 html, body { margin: 0; height: 100% }
 body { background: var(--bg); color: var(--ink) }
@@ -57,7 +69,8 @@ h1, h2, h3 { margin: 0; line-height: 1.15; text-wrap: balance }
 .link { display: block; margin: 22px auto 0; border: 0; background: none; color: var(--soft); font-weight: 600; text-decoration: underline; text-underline-offset: 4px }
 .pill { display: inline-block; padding: 4px 12px; border-radius: 999px; background: var(--teal-l); color: var(--teal-d); font-size: 14px; font-weight: 700 }
 .pill.violet { background: color-mix(in srgb, var(--violet) 14%, var(--bg)); color: var(--violet) }
-@media (prefers-color-scheme: dark) { .pill { color: #5fd6d2 } }
+@media (prefers-color-scheme: dark) { :root:not([data-theme=light]) .pill { color: #5fd6d2 } }
+:root[data-theme=dark] .pill { color: #5fd6d2 }
 
 /* ---------- shell ---------- */
 .shell { display: grid; grid-template-columns: 240px minmax(0, 1fr); min-height: 100vh }
@@ -67,7 +80,8 @@ h1, h2, h3 { margin: 0; line-height: 1.15; text-wrap: balance }
 .side button { display: flex; align-items: center; gap: 14px; border: 2px solid transparent; background: none; border-radius: 14px; padding: 10px 14px; font-weight: 700; font-size: 16px; color: var(--soft); text-align: left }
 .side button:hover { background: var(--card) }
 .side button[aria-current=page] { background: var(--teal-l); border-color: color-mix(in srgb, var(--teal) 45%, transparent); color: var(--teal-d) }
-@media (prefers-color-scheme: dark) { .side button[aria-current=page] { color: #5fd6d2 } }
+@media (prefers-color-scheme: dark) { :root:not([data-theme=light]) .side button[aria-current=page] { color: #5fd6d2 } }
+:root[data-theme=dark] .side button[aria-current=page] { color: #5fd6d2 }
 .main { display: flex; flex-direction: column; min-height: 100vh }
 .top { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); padding: 10px max(16px, calc((100% - 600px) / 2)) }
 .content { flex: 1; padding: 20px 16px 40px; width: 100%; max-width: 600px; margin: 0 auto }
@@ -136,7 +150,8 @@ h1, h2, h3 { margin: 0; line-height: 1.15; text-wrap: balance }
 .lx-foot.ok .fb { color: var(--teal-d) }
 .lx-foot.ok .fb-ic { color: var(--teal) }
 .lx-foot.no .fb { color: var(--rose) }
-@media (prefers-color-scheme: dark) { .lx-foot.ok .fb { color: #5fd6d2 } }
+@media (prefers-color-scheme: dark) { :root:not([data-theme=light]) .lx-foot.ok .fb { color: #5fd6d2 } }
+:root[data-theme=dark] .lx-foot.ok .fb { color: #5fd6d2 }
 .fb b { display: block; font-size: 22px }
 .sol { font-size: 17px; font-weight: 500 }
 @media (max-width: 520px) { .lx-foot .btn { width: 100% } .fb-ic { width: 42px; height: 42px } }
@@ -181,7 +196,8 @@ h1, h2, h3 { margin: 0; line-height: 1.15; text-wrap: balance }
 .opt.sel { border-color: var(--teal); background: var(--teal-l); color: var(--teal-d) }
 .opt.ok { border-color: var(--teal); background: var(--teal-l); color: var(--teal-d) }
 .opt.bad { border-color: var(--rose); background: var(--rose-l); color: var(--rose); animation: shake .35s }
-@media (prefers-color-scheme: dark) { .opt.sel, .opt.ok { color: #5fd6d2 } }
+@media (prefers-color-scheme: dark) { :root:not([data-theme=light]) .opt.sel, :root:not([data-theme=light]) .opt.ok { color: #5fd6d2 } }
+:root[data-theme=dark] .opt.sel, :root[data-theme=dark] .opt.ok { color: #5fd6d2 }
 @keyframes shake { 25% { transform: translateX(-6px) } 75% { transform: translateX(6px) } }
 @media (hover: none) { .opt kbd { display: none } .opt { padding-left: 16px } }
 

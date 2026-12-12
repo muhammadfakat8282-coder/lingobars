@@ -8,6 +8,7 @@ import { Book, Cards, Check, Clock, Fire, Gem, Lock, Star, Target } from '../com
 import { dueWords } from '../review'
 import { canPracticeMisses, missOf } from '../mistakes'
 import { usePremium } from '../premium'
+import { setTheme, useTheme } from '../theme'
 import { levelsOf } from '../jump'
 import type { Outcome } from './Lesson'
 import { AccountCard, AuthBox } from './Cloud'
@@ -264,6 +265,7 @@ export function Profile({ onPremium, onStats }: { onPremium: () => void; onStats
   const all = LESSONS[s.course]
   const lessons = all.filter((x) => s.done[x.id]).length
   const level = (course.units.find((u) => u.lessons.some((x) => !x.read && !s.done[x.id])) ?? course.units[course.units.length - 1]).level
+  const theme = useTheme()
   return (
     <div className="profile">
       <div className="prof-head">
@@ -316,6 +318,14 @@ export function Profile({ onPremium, onStats }: { onPremium: () => void; onStats
         {(['tg', 'ru'] as const).map((l) => (
           <button key={l} aria-pressed={lang === l} onClick={() => set({ ui: l })}>
             {l === 'tg' ? 'Тоҷикӣ' : 'Русский'}
+          </button>
+        ))}
+      </div>
+      <h3>{t(lang, 'theme')}</h3>
+      <div className="seg">
+        {(['light', 'dark', 'auto'] as const).map((th) => (
+          <button key={th} aria-pressed={theme === th} onClick={() => setTheme(th)}>
+            {th === 'light' ? '☀️ ' + t(lang, 'thLight') : th === 'dark' ? '🌙 ' + t(lang, 'thDark') : t(lang, 'thAuto')}
           </button>
         ))}
       </div>

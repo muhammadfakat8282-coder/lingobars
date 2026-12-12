@@ -158,6 +158,10 @@ Free: every lesson, review, word list, story and game, all offline; for now also
 - For now `PAYWALL_ON` is off: everything is free for everyone (5 hearts a lesson) and Premium is shown nowhere.
 - The store app marks itself (`lingobars:store` in localStorage) and then shows no Premium or prices and locks nothing (`IN_STORE` in `src/config.ts`): Play allows only Google Play billing for digital goods.
 
+## Day and night
+
+- Profile → *Намуди зоҳирӣ / Оформление*: day, night or auto (the phone's setting). Kept on the device (`lingobars:theme`, `src/theme.ts`); `index.html` sets `data-theme` on `<html>` before the first paint. Dark colours live in `src/index.css` both under the media query and under `[data-theme=dark]`: add new ones to both.
+
 ## Opening animation
 
 - `index.html` shows Bars, the logo and a loading bar when the app (not the landing) opens: once per browser session, at least 1.3 s, until React has drawn. Dark mode and reduced motion are handled.
