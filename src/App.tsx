@@ -171,8 +171,8 @@ export default function App() {
         lesson={lesson}
         lang={lang}
         onExit={() => setLesson(null)}
-        hearts={jump ? JUMP_HEARTS : premOpen ? Infinity : undefined}
-        onPremium={jump ? undefined : () => (setLesson(null), setPrem(true))}
+        hearts={jump ? JUMP_HEARTS : PAYWALL_ON && premOpen ? Infinity : undefined}
+        onPremium={jump || !PAYWALL_ON ? undefined : () => (setLesson(null), setPrem(true))}
         once={!!jump}
         onRetry={() => (jump ? startJump(jump.level) : misses.current ? startMisses() : review.current ? startReview(chosen.current ?? undefined) : setRun((r) => r + 1))}
         onAnswer={(src, ok) => {
